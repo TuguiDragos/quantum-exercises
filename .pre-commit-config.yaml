@@ -12,7 +12,7 @@ repos:
       - id: mixed-line-ending
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.10
+    rev: v0.17.8
     hooks:
       - id: ruff-check
         args: [--fix]
@@ -20,7 +20,7 @@ repos:
 
   # Notebook outputs can contain IBM job ids and account details. Strip them.
   - repo: https://github.com/kynan/nbstripout
-    rev: 0.9.1
+    rev: 0.9.2
     hooks:
       - id: nbstripout
 

@@ -3,7 +3,7 @@ name = "quantum-exercises"
 version = "1.0.1"
 description = "Hands-on quantum computing exercises for Qiskit, from an empty laptop to real IBM hardware"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Tugui Dragos" }]
@@ -13,11 +13,11 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: Education",
     "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Education",
     "Topic :: Scientific/Engineering :: Physics",
 ]
@@ -34,8 +34,6 @@ dependencies = [
     # Imported directly by checks.py.
     "numpy>=2.0,<3",
     "scipy>=1.14",
-    # tomllib is 3.11+.
-    "tomli>=2.0.1; python_version < '3.11'",
 ]
 
 [project.urls]
@@ -53,7 +51,7 @@ dev = [
     "ipykernel>=7,<8",
     "nbstripout>=0.9,<1",
     "pre-commit>=4,<5",
-    "ruff>=0.16,<0.17",
+    "ruff>=0.17,<0.18",
 ]
 
 [build-system]
@@ -102,7 +100,7 @@ fail_under = 100
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

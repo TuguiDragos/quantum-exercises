@@ -27,7 +27,7 @@ CREDENTIALS_PATH = Path.home() / ".qiskit" / "qiskit-ibm.json"
 VALID_CHANNELS = {"ibm_quantum_platform", "ibm_cloud"}
 RETIRED_CHANNELS = {"ibm_quantum"}
 
-MIN_PYTHON = (3, 10)
+MIN_PYTHON = (3, 11)
 
 Status = Literal["ok", "warn", "fail"]
 

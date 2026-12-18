@@ -6,17 +6,13 @@ import json
 import os
 import re
 import sys
+import tomllib
 from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
 
 import quantum_exercises
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # pragma: no cover - exercised only on 3.10
-    import tomli as tomllib
 
 
 @pytest.fixture(scope="module")
@@ -297,7 +293,7 @@ class TestDependencyInventory:
             )
 
     def test_documented_versions_are_the_installed_ones(self, inventory: str) -> None:
-        """Resolution is per interpreter: numpy and scipy resolve lower on 3.10."""
+        """Resolution is per interpreter: numpy and scipy resolve lower on 3.11."""
         from importlib.metadata import PackageNotFoundError
         from importlib.metadata import version as installed_version
 
@@ -307,7 +303,7 @@ class TestDependencyInventory:
 
         for name, (_, claimed) in _inventory_rows(inventory).items():
             if not re.fullmatch(r"\d+\.\d+\.\d+", claimed):
-                continue  # a note such as "only on 3.10" rather than a version
+                continue  # a note rather than a version
             try:
                 actual = installed_version(name)
             except PackageNotFoundError:  # pragma: no cover - would mean a broken env
@@ -388,7 +384,7 @@ class TestReadmeBadges:
         shown = set(re.findall(r"\d+\.\d+", label))
         assert shown == _ci_matrix(root), f"badge {sorted(shown)}, CI {sorted(_ci_matrix(root))}"
 
-    # Verified to resolve identically on 3.10 and 3.13, unlike numpy and scipy,
+    # Verified to resolve identically on 3.11 and 3.13, unlike numpy and scipy,
     # so these badges can state one number for the whole matrix.
     @pytest.mark.parametrize("package", ["qiskit", "qiskit-ibm-runtime", "qiskit-aer"])
     def test_version_badges_match_the_installed_version(

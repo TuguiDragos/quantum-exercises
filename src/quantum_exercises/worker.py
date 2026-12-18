@@ -11,7 +11,7 @@ import os
 import sys
 
 # Drop the cwd from sys.path before any other import, so a stray qiskit.py or
-# json.py cannot shadow the real module (PYTHONSAFEPATH covers only 3.11+).
+# json.py cannot shadow the real module (PYTHONSAFEPATH leaves PYTHONPATH alone).
 # Compared by real path, since a PYTHONPATH entry may reach it via a symlink.
 _CWD = os.path.realpath(os.getcwd())
 sys.path[:] = [

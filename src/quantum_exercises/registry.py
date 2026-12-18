@@ -8,16 +8,11 @@ from __future__ import annotations
 
 import os
 import re
-import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
 from quantum_exercises import invocation
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # pragma: no cover - exercised only on 3.10
-    import tomli as tomllib
 
 EXERCISES_DIR = "exercises"
 NOTEBOOKS_DIR = "notebooks"

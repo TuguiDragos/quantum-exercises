@@ -15,42 +15,41 @@ uv run pre-commit install
 
 ## The dependencies
 
-Nine runtime dependencies. `pyproject.toml` declares a tested range for each,
+Eight runtime dependencies. `pyproject.toml` declares a tested range for each,
 and the committed `uv.lock` pins exact versions, so `uv sync` reproduces this
 environment byte for byte.
 
 The right-hand column is what the lockfile resolves to **on Python 3.13**, the
 default interpreter. It is not universal: older interpreters resolve some
-packages lower, because newer releases drop support for them. On 3.10 numpy
-resolves to 2.2.6 and scipy to 1.15.3. A test keeps this table in step with a
+packages lower, because newer releases drop support for them. On 3.11 numpy
+resolves to 2.4.6 and scipy to 1.17.1. A test keeps this table in step with a
 3.13 environment and skips elsewhere.
 
 | Dependency | Range | On 3.13 | Why it is here |
 |---|---|---|---|
-| [qiskit](https://pypi.org/project/qiskit/) `[visualization]` | `>=2.5,<3` | 2.5.2 | the SDK itself. The extra adds matplotlib, pydot, Pillow, pylatexenc, seaborn and sympy, which plain `qiskit` does not install and `draw("mpl")` needs |
-| [qiskit-ibm-runtime](https://pypi.org/project/qiskit-ibm-runtime/) | `>=0.50,<1` | 0.50.0 | talks to IBM hardware, and supplies the fake backends the offline noise model is copied from |
-| [qiskit-aer](https://pypi.org/project/qiskit-aer/) | `>=0.17,<1` | 0.17.2 | local simulation, including noise models taken from real devices |
-| [typer](https://pypi.org/project/typer/) | `>=0.27,<1` | 0.27.3 | the `qx` command and its subcommands |
+| [qiskit](https://pypi.org/project/qiskit/) `[visualization]` | `>=2.5,<3` | 2.6.3 | the SDK itself. The extra adds matplotlib, pydot, Pillow, pylatexenc, seaborn and sympy, which plain `qiskit` does not install and `draw("mpl")` needs |
+| [qiskit-ibm-runtime](https://pypi.org/project/qiskit-ibm-runtime/) | `>=0.50,<1` | 0.53.0 | talks to IBM hardware, and supplies the fake backends the offline noise model is copied from |
+| [qiskit-aer](https://pypi.org/project/qiskit-aer/) | `>=0.17,<1` | 0.18.4 | local simulation, including noise models taken from real devices |
+| [typer](https://pypi.org/project/typer/) | `>=0.27,<1` | 0.29.5 | the `qx` command and its subcommands |
 | [rich](https://pypi.org/project/rich/) | `>=15,<16` | 15.0.0 | histograms, matrices and panels in the terminal |
 | [watchfiles](https://pypi.org/project/watchfiles/) | `>=1.2,<2` | 1.3.0 | `qx watch`, which re-runs an exercise on save |
-| [numpy](https://pypi.org/project/numpy/) | `>=2.0,<3` | 2.5.3 | imported directly by the verification code, so it is declared rather than inherited from Qiskit |
+| [numpy](https://pypi.org/project/numpy/) | `>=2.0,<3` | 2.5.5 | imported directly by the verification code, so it is declared rather than inherited from Qiskit |
 | [scipy](https://pypi.org/project/scipy/) | `>=1.14` | 1.18.1 | chi-square critical values for the distribution checks |
-| [tomli](https://pypi.org/project/tomli/) | `>=2.0.1` | 3.10 only | reads `meta.toml`. Conditional: `tomllib` is in the standard library from 3.11, so this is installed only on 3.10 |
 
 Development, installed by `uv sync` and not needed to take the course:
 
 | Dependency | Range | On 3.13 | Why it is here |
 |---|---|---|---|
-| [pytest](https://pypi.org/project/pytest/) | `>=9,<10` | 9.1.1 | the test suite |
-| [ruff](https://pypi.org/project/ruff/) | `>=0.16,<0.17` | 0.16.10 | linting and formatting, including the notebooks |
-| [pre-commit](https://pypi.org/project/pre-commit/) | `>=4,<5` | 4.6.2 | runs the lint, format, notebook and secret-scan hooks before each commit |
-| [nbstripout](https://pypi.org/project/nbstripout/) | `>=0.9,<1` | 0.9.1 | strips notebook outputs, which can carry IBM job ids |
+| [pytest](https://pypi.org/project/pytest/) | `>=9,<10` | 9.2.0 | the test suite |
+| [ruff](https://pypi.org/project/ruff/) | `>=0.17,<0.18` | 0.17.8 | linting and formatting, including the notebooks |
+| [pre-commit](https://pypi.org/project/pre-commit/) | `>=4,<5` | 4.7.0 | runs the lint, format, notebook and secret-scan hooks before each commit |
+| [nbstripout](https://pypi.org/project/nbstripout/) | `>=0.9,<1` | 0.9.2 | strips notebook outputs, which can carry IBM job ids |
 | [ipykernel](https://pypi.org/project/ipykernel/) | `>=7,<8` | 7.4.0 | the kernel the notebooks run on |
 
-Counting everything those pull in, `uv.lock` records 126 package entries. That is
+Counting everything those pull in, `uv.lock` records 112 package entries. That is
 not the size of any one environment: the lockfile carries a separate entry per
-resolution, so numpy, scipy and eight others appear more than once. It names 113
-distinct packages, and a 3.13 environment on Linux ends up with 105 installed.
+resolution, so numpy, scipy and contourpy appear more than once. It names 109
+distinct packages, and a 3.13 environment on Linux ends up with 106 installed.
 A mac has exactly one more: `ipykernel` pulls `appnope` there and nowhere else,
 which is why that last figure names a platform and the other two do not.
 Two more tools are fetched by pre-commit and CI rather than installed into the
@@ -58,8 +57,9 @@ environment: [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 for secret
 scanning, and the hooks from
 [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) 6.0.0.
 
-Python 3.10 or newer, which is the same floor Qiskit sets. CI runs the suite on
-3.10, 3.11, 3.12, 3.13 and 3.14; `uv` installs 3.13 by default.
+Python 3.11 or newer: 3.10 reached its end of life in October 2026, and
+qiskit-aer and qiskit-ibm-runtime no longer support it. CI runs the suite on
+3.11, 3.12, 3.13, 3.14 and 3.15; `uv` installs 3.13 by default.
 
 ## How the course reaches a reader
 

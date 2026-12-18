@@ -84,7 +84,7 @@ class _BoundedReader(threading.Thread):
 def _child_env(exercise: Exercise, *, allow_hardware: bool) -> dict[str, str]:
     env = {
         **os.environ,
-        # Keeps the cwd off sys.path on 3.11+; worker.py handles 3.10.
+        # Keeps the cwd off sys.path; worker.py also drops a PYTHONPATH entry for it.
         "PYTHONSAFEPATH": "1",
         # No __pycache__ in the learner's exercise directories.
         "PYTHONDONTWRITEBYTECODE": "1",

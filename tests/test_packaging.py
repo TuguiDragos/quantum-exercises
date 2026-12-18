@@ -182,10 +182,6 @@ class TestTheSdistCarriesTheRepository:
         """No build step reads them, and PyPI loads them over https."""
         assert "readme-assets" in self._excluded(pyproject)
 
-    def test_the_website_stays_out(self, pyproject: dict) -> None:
-        """Nothing that builds the package reads it, and its screenshots would bloat the archive."""
-        assert "website" in self._excluded(pyproject)
-
     def test_nothing_a_build_needs_is_excluded(self, pyproject: dict) -> None:
         """The sdist has to still build a wheel, which is the whole point of one."""
         needed = {"src", "exercises", "notebooks", "pyproject.toml", "README.md", "LICENSE"}

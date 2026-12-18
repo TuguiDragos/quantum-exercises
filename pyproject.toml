@@ -39,7 +39,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://quantum-exercises.tuguidragos.com/"
+Homepage = "https://github.com/TuguiDragos/quantum-exercises"
 Source = "https://github.com/TuguiDragos/quantum-exercises"
 Issues = "https://github.com/TuguiDragos/quantum-exercises/issues"
 Blog = "https://tuguidragos.com"
@@ -73,9 +73,9 @@ exclude = ["**/__pycache__", "**/*.pyc", "**/.ipynb_checkpoints"]
 "exercises" = "quantum_exercises/_course/exercises"
 "notebooks" = "quantum_exercises/_course/notebooks"
 
-# readme-assets (7 MB of screenshots) and website/ are not needed by any build.
+# readme-assets (7 MB of screenshots) is not needed by any build.
 [tool.hatch.build.targets.sdist]
-exclude = ["readme-assets", "website", "**/__pycache__", "**/*.pyc", "**/.ipynb_checkpoints"]
+exclude = ["readme-assets", "**/__pycache__", "**/*.pyc", "**/.ipynb_checkpoints"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

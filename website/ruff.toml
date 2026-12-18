@@ -1,5 +1,0 @@
-# Page templates are HTML, so no line length limit.
-extend = "../pyproject.toml"
-
-[lint.per-file-ignores]
-"scripts/*.py" = ["E501"]

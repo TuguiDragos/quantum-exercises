@@ -377,8 +377,8 @@ class TestFewColors:
 
     def test_256_colors_get_the_greys(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(ui, "console", self._console("256"))
-        assert ui.panel()["style"] == f"on {ui.theme.BACKGROUND_256}"
-        assert ui.panel(raised=True)["style"] == f"on {ui.theme.SURFACE_256}"
+        assert ui.panel()["style"] == f"{ui.theme.TEXT} on {ui.theme.BACKGROUND_256}"
+        assert ui.panel(raised=True)["style"] == f"{ui.theme.TEXT} on {ui.theme.SURFACE_256}"
         assert ui.syntax_theme() is ui.theme.SYNTAX_THEME_256
         code = ui.prose("`x`", "plain").spans[0].style
         assert ui.theme.SURFACE_256 in code and ui.theme.SURFACE not in code

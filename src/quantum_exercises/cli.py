@@ -43,6 +43,9 @@ class _SquarePanel(Panel):
 
     def __init__(self, *args, **kwargs) -> None:
         kwargs.setdefault("box", box.SQUARE)
+        # A plain title takes the border color, too faint to read on a dark terminal.
+        if isinstance(kwargs.get("title"), str):
+            kwargs["title"] = Text(kwargs["title"], style=theme.HEADING)
         super().__init__(*args, **kwargs)
 
 

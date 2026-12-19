@@ -21,7 +21,7 @@ from pygments.token import (
 
 BACKGROUND = "#161826"  # banners, badges, boxes
 SURFACE = "#1a1e30"  # raised surfaces sitting on the background
-ACCENT = "#9184d9"  # blurple: headings, figures, bars, rules
+ACCENT = "#7f70d3"  # blurple: headings, figures, bars, rules; about 4:1 on light and dark
 TEXT = "#e9e9ed"  # body text on a dark ground
 MUTED = "#343856"  # dimmed dots and borders
 OUTLINE = "#3d3f60"  # inactive outlines
@@ -31,23 +31,25 @@ OUTLINE = "#3d3f60"  # inactive outlines
 BACKGROUND_256 = "#1c1c1c"
 SURFACE_256 = "#262626"
 
-# Secondary prose: TEXT blended 30% toward BACKGROUND (7.6:1 contrast). It replaces
-# the dim attribute of the terminal, which is unreadable on real displays.
-TEXT_DIM = "#aaaab1"
+# Secondary prose: about 4:1 against white and against dark grounds, so it reads on
+# light and dark terminals. It replaces the dim attribute, unreadable on real displays.
+TEXT_DIM = "#7d7d88"
 
 
 TITLE = f"bold {ACCENT}"
 HEADING = f"bold {ACCENT}"
-BODY = TEXT
-STRONG = f"bold {TEXT}"
+# No color of their own: on the terminal they take its text color, light or dark, and
+# inside a panel they take TEXT from the panel style.
+BODY = ""
+STRONG = "bold"
 DETAIL = TEXT_DIM
 FIGURE = ACCENT  # numbers, keys, identifiers
 PATH = ACCENT  # a file the reader has to go and open
-COMMAND = f"bold {TEXT}"  # something to type
+COMMAND = "bold"  # something to type
 CODE = f"{ACCENT} on {SURFACE}"  # an identifier or snippet in prose
 
-PANEL = f"on {BACKGROUND}"
-RAISED = f"on {SURFACE}"
+PANEL = f"{TEXT} on {BACKGROUND}"
+RAISED = f"{TEXT} on {SURFACE}"
 
 # There is no error hue: an accented border marks the result.
 BORDER = OUTLINE
@@ -83,19 +85,19 @@ RICH_OVERRIDES = {
     "markdown.h6": DETAIL,
     "markdown.h7": DETAIL,
     "markdown.hr": OUTLINE,
-    "markdown.item": TEXT,
+    "markdown.item": BODY,
     "markdown.item.bullet": ACCENT,
     "markdown.item.number": ACCENT,
     "markdown.kbd": f"bold {ACCENT}",
     "markdown.link": ACCENT,
     "markdown.link_url": f"underline {ACCENT}",
-    "markdown.list": TEXT,
-    "markdown.paragraph": TEXT,
+    "markdown.list": BODY,
+    "markdown.paragraph": BODY,
     "markdown.s": "strike",
-    "markdown.strong": f"bold {TEXT}",
+    "markdown.strong": STRONG,
     "markdown.table.border": OUTLINE,
     "markdown.table.header": f"bold {ACCENT}",
-    "markdown.text": TEXT,
+    "markdown.text": BODY,
     "rule.line": ACCENT,
     "rule.text": f"bold {ACCENT}",
     "table.header": f"bold {ACCENT}",

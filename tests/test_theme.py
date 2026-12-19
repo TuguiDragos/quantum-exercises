@@ -294,3 +294,47 @@ class TestStatusColours:
         assert theme.ACCENT in theme.STATUS_SOLVED, "solved counts as finished"
         assert theme.ACCENT not in theme.STATUS_TODO, "todo does not"
         assert "bold" in theme.STATUS_DONE and "bold" not in theme.STATUS_SOLVED
+
+
+def _luminance(hex_colour: str) -> float:
+    channels = [int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def _contrast(first: str, second: str) -> float:
+    lighter, darker = sorted((_luminance(first), _luminance(second)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+class TestReadableOnLightAndDarkTerminals:
+    """Text outside a panel sits on the terminal background, which can be white."""
+
+    @pytest.mark.parametrize("colour", [theme.ACCENT, theme.TEXT_DIM])
+    @pytest.mark.parametrize("ground", ["#ffffff", "#1e1e1e", theme.BACKGROUND, theme.SURFACE])
+    def test_coloured_text_reads_on_every_ground(self, colour: str, ground: str) -> None:
+        assert _contrast(colour, ground) >= 4.0, f"{colour} on {ground}"
+
+    def test_plain_text_takes_the_colour_of_the_terminal(self) -> None:
+        for style in (theme.BODY, theme.STRONG, theme.COMMAND):
+            assert Style.parse(style).color is None, style
+
+    def test_a_panel_brings_its_own_text_colour(self) -> None:
+        for style in (theme.PANEL, theme.RAISED):
+            assert Style.parse(style).color is not None, style
+
+
+class TestHelpPanelTitles:
+    def test_a_title_reads_like_a_heading(self) -> None:
+        from rich.text import Text
+
+        from quantum_exercises.cli import _SquarePanel
+
+        title = _SquarePanel("body", title="Options").title
+        assert isinstance(title, Text)
+        assert title.style == theme.HEADING
+
+    def test_a_panel_without_a_title_stays_without_one(self) -> None:
+        from quantum_exercises.cli import _SquarePanel
+
+        assert _SquarePanel("body").title is None

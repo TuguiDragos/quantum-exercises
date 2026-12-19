@@ -230,4 +230,6 @@ RSS feed of the author. Then it commits and pushes that one file. The
 permission is set on its single job, and the workflow itself grants nothing.
 Every other job can at most read the repository. The two jobs that publish to
 PyPI and TestPyPI hold `id-token: write` instead. It lets them fetch the
-short-lived OpenID Connect token that trusted publishing uses.
+short-lived OpenID Connect token that trusted publishing uses. Neither restores
+a cache: their workflows set `enable-cache: false`, so nothing that another run
+stored can reach a release.

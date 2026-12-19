@@ -288,8 +288,8 @@ Compare the raw error
 
 with the message `qx` shows instead:
 
-> `result.get_counts()` is the old V1 API and no longer exists. A V2 result is a
-> list of per-circuit results.
+> A V2 primitive result has no `get_counts()` of its own. It holds one result
+> per circuit, indexed like a list.
 
 Put new translations in `errors.py`. Trigger the real exception first, then copy
 its exact message. Never write a pattern from memory. The tests in

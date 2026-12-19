@@ -240,13 +240,15 @@ def assert_operator_equiv(
         )
 
     if not op.equiv(target_op, atol=atol):
-        raise CheckFailed(
-            message or "Your circuit does not implement the target operation.",
-            detail=(
-                "Global phase is ignored, so that is not the difference.\n"
-                "If the matrix looks transposed or the qubits look swapped, check tensor order: "
+        detail = "Global phase is ignored, so that is not the difference."
+        # Tensor order needs two qubits to mean anything.
+        if (op.num_qubits or 0) > 1:
+            detail += (
+                "\nIf the matrix looks transposed or the qubits look swapped, check tensor order: "
                 "Qiskit is little-endian, qubit 0 is the rightmost bit."
-            ),
+            )
+        raise CheckFailed(
+            message or "Your circuit does not implement the target operation.", detail=detail
         )
     return op
 

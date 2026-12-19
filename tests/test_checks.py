@@ -8,7 +8,7 @@ from types import ModuleType
 import numpy as np
 import pytest
 from qiskit import QuantumCircuit
-from qiskit.circuit.library import CZGate, HGate
+from qiskit.circuit.library import CXGate, CZGate, HGate
 from qiskit.quantum_info import Operator, Statevector
 
 from quantum_exercises import checks
@@ -328,11 +328,19 @@ class TestChecksEdges:
             checks.assert_operator_equiv(qc, Operator(np.eye(4)))
 
     def test_operator_mismatch_mentions_endianness(self) -> None:
+        qc = QuantumCircuit(2)
+        qc.cx(1, 0)
+        with pytest.raises(checks.CheckFailed) as excinfo:
+            checks.assert_operator_equiv(qc, Operator(CXGate()))
+        assert "little-endian" in excinfo.value.detail
+
+    def test_one_qubit_has_no_tensor_order_to_blame(self) -> None:
         qc = QuantumCircuit(1)
         qc.h(0)
         with pytest.raises(checks.CheckFailed) as excinfo:
             checks.assert_operator_equiv(qc, np.eye(2))
-        assert "little-endian" in excinfo.value.detail
+        assert "Global phase is ignored" in excinfo.value.detail
+        assert "little-endian" not in excinfo.value.detail
 
     def test_non_unitary_is_rejected(self) -> None:
         with pytest.raises(checks.CheckFailed, match="not unitary"):

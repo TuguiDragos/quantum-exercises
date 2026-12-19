@@ -1590,3 +1590,19 @@ def test_every_exercise_has_diagnostics_of_its_own(exercises: list[Exercise]) ->
     covered = {slug for slug, *_ in CASES}
     missing = sorted({e.slug for e in exercises} - covered)
     assert not missing, f"no diagnostic cases for: {missing}"
+
+
+def test_a_changed_one_qubit_circuit_gets_no_tensor_order_tip(
+    exercises: list[Exercise], tmp_path: Path
+) -> None:
+    """Exercise 06 has one qubit, so tensor order cannot be what went wrong."""
+    exercise = next(e for e in exercises if e.slug == "06_born_rule")
+    base = exercise.solution_file.read_text(encoding="utf-8")
+    changed = "qc = QuantumCircuit(1)\nqc.rx(THETA, 0)\nqc.measure_all()"
+    module = _learner_module(f"{base}\n\n{changed}\n", tmp_path / "exercise.py")
+
+    with pytest.raises(CheckFailed) as excinfo:
+        _load_check(exercise).check(module)
+
+    assert excinfo.value.message.startswith("The circuit was changed")
+    assert "little-endian" not in (excinfo.value.detail or "")

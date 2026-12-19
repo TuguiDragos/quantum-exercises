@@ -19,9 +19,13 @@ EXERCISES_DIR = "exercises"
 NOTEBOOKS_DIR = "notebooks"
 SLUG_PATTERN = re.compile(r"^(\d{2})_[a-z0-9_]+$")
 
+# The installed package. In a checkout, an editable install or `uv run`, it sits
+# inside the repository.
+PACKAGE_DIR = Path(__file__).resolve().parent
+
 # The course shipped in the wheel. Nested below the package so find_project_root,
 # which walks up, never mistakes this read-only copy for the learner's.
-BUNDLED_COURSE = Path(__file__).resolve().parent / "_course"
+BUNDLED_COURSE = PACKAGE_DIR / "_course"
 
 EXERCISE_FILE = "exercise.py"
 SOLUTION_FILE = "solution.py"
@@ -102,7 +106,7 @@ def find_project_root(start: Path | None = None) -> Path:
     candidates = [start or Path.cwd()]
     # Fall back to the installed package location, which covers `qx` run from
     # an unrelated directory after `uv tool install --editable .`.
-    candidates.append(Path(__file__).resolve().parent)
+    candidates.append(PACKAGE_DIR)
 
     for candidate in candidates:
         for directory in [candidate.resolve(), *candidate.resolve().parents]:
@@ -117,10 +121,19 @@ def find_project_root(start: Path | None = None) -> Path:
 
 
 def course_template() -> Path:
-    """The course `qx init` copies: the bundled one, or the checkout itself."""
+    """The course `qx init` copies: the bundled one, or the checkout qx runs from.
+
+    Searched for from the package only. The working directory and QX_ROOT point
+    at the course being topped up, and a course copied onto itself gains nothing.
+    """
     if (BUNDLED_COURSE / EXERCISES_DIR).is_dir():
         return BUNDLED_COURSE
-    return find_project_root()
+    for directory in [PACKAGE_DIR, *PACKAGE_DIR.parents]:
+        if holds_exercises(directory):
+            return directory
+    raise RegistryError(
+        f"This copy of qx carries no course, and no checkout around {PACKAGE_DIR} holds one."
+    )
 
 
 def _read_meta(path: Path) -> dict:
@@ -240,6 +253,7 @@ __all__ = [
     "BUNDLED_COURSE",
     "EXERCISES_DIR",
     "NOTEBOOKS_DIR",
+    "PACKAGE_DIR",
     "Exercise",
     "RegistryError",
     "course_template",

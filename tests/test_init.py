@@ -70,15 +70,36 @@ def bundled(course: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return course
 
 
+@pytest.fixture
+def checkout(tmp_path: Path, course: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A source checkout with no bundle, qx running from its src/ as an editable install does."""
+    clone = tmp_path / "clone"
+    shutil.copytree(course, clone)
+    package = clone / "src" / "quantum_exercises"
+    package.mkdir(parents=True)
+    monkeypatch.setattr(registry, "PACKAGE_DIR", package)
+    monkeypatch.setattr(registry, "BUNDLED_COURSE", package / "_course")
+    return clone
+
+
 class TestWhereTheTemplateComesFrom:
     def test_the_bundled_course_wins_when_there_is_one(self, course: Path) -> None:
         assert registry.course_template() == course
 
-    def test_a_clone_uses_itself(self, tmp_path: Path, root: Path, monkeypatch) -> None:
+    def test_a_clone_uses_itself(self, checkout: Path) -> None:
         """A checkout carries no bundle, so its own exercises, edits included, are the template."""
-        monkeypatch.setattr(registry, "BUNDLED_COURSE", tmp_path / "not-here")
-        monkeypatch.setenv("QX_ROOT", str(root))
-        assert registry.course_template() == root
+        assert registry.course_template() == checkout
+
+    def test_a_clone_is_found_from_the_package_not_from_where_qx_runs(
+        self, checkout: Path, tmp_path: Path, monkeypatch
+    ) -> None:
+        """Searched from the working directory, the template was the course being topped up."""
+        learner = tmp_path / "learner"
+        shutil.copytree(checkout / registry.EXERCISES_DIR, learner / registry.EXERCISES_DIR)
+        monkeypatch.chdir(learner)
+        monkeypatch.setenv("QX_ROOT", str(learner))
+
+        assert registry.course_template() == checkout
 
     def test_the_bundled_course_is_never_found_by_the_root_search(self, root: Path) -> None:
         """find_project_root walks up from the package, so a course nested inside it is
@@ -198,6 +219,26 @@ class TestRunningItAgain:
 
         assert result.exit_code == 0
         assert "nothing was copied" in " ".join(result.stdout.split())
+
+    def test_qx_from_a_checkout_fills_in_the_course_it_stands_in(
+        self, checkout: Path, tmp_path: Path, monkeypatch
+    ) -> None:
+        """`uv run --project <clone> qx init` in a course with an exercise missing.
+
+        The course was its own template, so this said nothing was copied.
+        """
+        target = tmp_path / "my-course"
+        _invoke("init", str(target))
+        shutil.rmtree(target / registry.EXERCISES_DIR / "02_dictionaries")
+        monkeypatch.chdir(target)
+
+        result = _invoke("init")
+
+        assert result.exit_code == 0, result.output
+        assert (target / registry.EXERCISES_DIR / "02_dictionaries" / "check.py").is_file()
+        said = " ".join(result.stdout.split())
+        assert "exercises/02_dictionaries" in said
+        assert "nothing was copied" not in said
 
     def test_an_answer_already_written_is_never_overwritten(self, tmp_path: Path) -> None:
         """A reader upgrades for a new exercise; their solved ones must survive untouched."""
@@ -598,10 +639,17 @@ class TestRefusals:
         assert not (tmp_path / "nowhere").exists()
         assert "exercises/01_environment" in " ".join(result.stdout.split())
 
-    def test_no_course_anywhere_says_so(self, tmp_path: Path, monkeypatch) -> None:
-        """Reachable only from a source checkout with the exercises moved away."""
-        monkeypatch.setattr(registry, "BUNDLED_COURSE", tmp_path / "not-here")
-        monkeypatch.setenv("QX_ROOT", str(tmp_path / "also-not-here"))
+    def test_no_course_anywhere_says_so(self, tmp_path: Path, course: Path, monkeypatch) -> None:
+        """Reachable only from a source checkout with the exercises moved away.
+
+        A course in the working directory or in QX_ROOT is not one to copy from.
+        """
+        package = tmp_path / "src" / "quantum_exercises"
+        package.mkdir(parents=True)
+        monkeypatch.setattr(registry, "PACKAGE_DIR", package)
+        monkeypatch.setattr(registry, "BUNDLED_COURSE", package / "_course")
+        monkeypatch.chdir(course)
+        monkeypatch.setenv("QX_ROOT", str(course))
 
         result = _invoke("init", str(tmp_path / "my-course"))
 

@@ -55,6 +55,9 @@ TABLE_BOX = box.SQUARE
 
 BAR_WIDTH = 34
 
+# The exercise header line stops here, near the width of most panels below it.
+HEADER_WIDTH = 80
+
 # Whole cells only: fonts draw partial blocks (U+258x) at a different height.
 _FULL = "█"
 _TRACK = "░"
@@ -218,7 +221,8 @@ def render_artifact(artifact: dict):
 def render_run(exercise: Exercise, result: RunResult, *, root: Path) -> None:
     console.print()
     console.print(
-        Rule(_safe(f"{exercise.number:02d} {exercise.title}"), style=theme.ACCENT, align="left")
+        Rule(_safe(f"{exercise.number:02d} {exercise.title}"), style=theme.ACCENT, align="left"),
+        width=min(console.width, HEADER_WIDTH),
     )
 
     if result.stdout.strip():

@@ -395,3 +395,24 @@ class TestFewColors:
         ui.fit_theme(console)
         code_block = str(console.get_style("markdown.code_block"))
         assert (ui.theme.BACKGROUND_256 in code_block) == (system == "256")
+
+
+class TestHeaderLine:
+    """A full-width line runs far past the panels under it on a wide terminal."""
+
+    @staticmethod
+    def _header(monkeypatch: pytest.MonkeyPatch, width: int, exercise) -> str:
+        console = Console(file=io.StringIO(), width=width, color_system=None)
+        monkeypatch.setattr(ui, "console", console)
+        from quantum_exercises.runner import RunResult
+
+        ui.render_run(exercise, RunResult(outcome="fail", message="not yet"), root=Path("."))
+        return next(line for line in console.file.getvalue().splitlines() if line.strip())
+
+    def test_it_stops_at_the_header_width(self, monkeypatch, exercises: list) -> None:
+        line = self._header(monkeypatch, 160, exercises[0])
+        assert len(line.rstrip()) == ui.HEADER_WIDTH
+
+    def test_a_narrow_terminal_keeps_its_own_width(self, monkeypatch, exercises: list) -> None:
+        line = self._header(monkeypatch, 60, exercises[0])
+        assert len(line.rstrip()) == 60

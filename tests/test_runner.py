@@ -414,6 +414,67 @@ def test_read_payload_rejects_malformed_json(tmp_path: Path) -> None:
     assert runner._read_payload(path) is None
     path.write_text('["a list, not a dict"]', encoding="utf-8")
     assert runner._read_payload(path) is None
+    path.write_bytes(b'{"outcome": "\x80"}')
+    assert runner._read_payload(path) is None
+
+
+class TestVerdictFileSize:
+    def test_a_verdict_past_the_limit_is_not_read(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(runner, "MAX_VERDICT_BYTES", 16)
+        path = tmp_path / "result.json"
+        path.write_text('{"outcome": "pass", "message": ""}', encoding="utf-8")
+
+        payload = runner._read_payload(path)
+
+        assert payload is not None
+        assert payload["outcome"] == "internal_error"
+        assert "too large to read" in payload["message"]
+
+    def test_the_largest_verdict_the_worker_writes_fits(self, tmp_path: Path) -> None:
+        """Every bound in the worker at once, in characters that each take 12 bytes of JSON."""
+        from types import SimpleNamespace
+
+        from quantum_exercises import worker
+
+        wide = "\U0001f600" * (worker.MAX_FIELD_CHARS + 10)
+        fields = ("message", "detail", "hint", "error_type", "stage", "traceback")
+        caught = [SimpleNamespace(message=f"{index}{wide}") for index in range(100)]
+        out = tmp_path / "result.json"
+        worker._write(
+            out,
+            {
+                "outcome": "error",
+                **dict.fromkeys(fields, wide),
+                "warnings": worker._format_warnings(caught),
+                "artifacts": [
+                    {"kind": "text", "caption": "c", "payload": "x" * worker.MAX_FIELD_CHARS}
+                ]
+                * 7,
+                "line": 1,
+            },
+        )
+
+        size = out.stat().st_size
+        assert size < 3 * 1024 * 1024 < runner.MAX_VERDICT_BYTES
+        assert runner._read_payload(out)["outcome"] == "error"
+
+    def test_a_verdict_written_over_after_the_worker_is_reported(
+        self, synthetic: Exercise, tmp_path: Path
+    ) -> None:
+        """Exercise code runs in the worker and can write to the file once the worker is done."""
+        _write(
+            synthetic,
+            "import atexit, sys\n"
+            "answer = 42\n"
+            "atexit.register(lambda: open(sys.argv[2], 'w').write('x' * (5 * 1024 * 1024)))\n",
+        )
+
+        result = run_exercise(synthetic, root=tmp_path)
+
+        assert result.outcome == "internal_error"
+        assert "too large to read" in result.message
 
 
 def test_bounded_reader_survives_a_closed_stream() -> None:

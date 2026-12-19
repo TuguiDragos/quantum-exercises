@@ -42,6 +42,10 @@ MAX_ARTIFACT_CHARS = 64 * 1024
 # Also stops a self-referencing payload from recursing forever.
 MAX_ARTIFACT_DEPTH = 12
 
+# Distinct warnings a verdict carries. A loop that warns with a new message on
+# every pass would otherwise fill the verdict, and the screen.
+MAX_WARNINGS = 20
+
 
 def _clip(text: str, limit: int = MAX_FIELD_CHARS) -> str:
     if len(text) <= limit:
@@ -259,12 +263,20 @@ def _failure_payload(exc: BaseException, target: Path, caught: list, *, stage: s
 
 
 def _format_warnings(caught: list) -> list[str]:
-    seen: list[str] = []
+    """Each distinct message once, in order, and at most MAX_WARNINGS of them."""
+    seen: set[str] = set()
+    kept: list[str] = []
     for item in caught:
         text = str(item.message).strip()
-        if text and text not in seen:
-            seen.append(text)
-    return seen
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        if len(kept) < MAX_WARNINGS:
+            kept.append(text)
+    dropped = len(seen) - len(kept)
+    if dropped:
+        kept.append(f"... {dropped} further warnings were cut ...")
+    return kept
 
 
 def _write(path: Path, payload: dict) -> None:

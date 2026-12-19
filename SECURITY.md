@@ -137,8 +137,10 @@ The child process has guards against accidents:
   those, so the child keeps running.
 - Limits on memory. The parent keeps at most 64 KiB from each of the two output
   streams of the child, standard output and standard error. The child shortens
-  long messages in the result file it hands back. So neither a runaway `print`
-  loop nor a huge exception message can fill the memory of the parent.
+  long messages in the result file it hands back, and passes on at most 20
+  different warnings. The parent reads at most 4 MiB of that file. So a runaway
+  `print` loop, a loop that warns on every pass or a huge exception message
+  cannot fill the memory of the parent.
 - A process group of its own, so that a timeout stops the child together with
   anything the exercise started.
 - No standard input, so exercise code cannot swallow what you type.

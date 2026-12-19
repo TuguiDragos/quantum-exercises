@@ -229,6 +229,34 @@ class TestVerdictBounds:
         ]
         assert worker_module._format_warnings(caught) == ["qiskit is deprecating something"]
 
+    def test_distinct_warnings_stop_at_the_cap_and_say_how_many_were_cut(self) -> None:
+        """A message with a counter in it is a new warning on every pass of a loop."""
+        from types import SimpleNamespace
+
+        limit = worker_module.MAX_WARNINGS
+        caught = [SimpleNamespace(message=f"step {index}") for index in range(limit + 7)]
+        caught += [SimpleNamespace(message="step 0")] * 50  # repeats are not counted again
+
+        formatted = worker_module._format_warnings(caught)
+
+        assert formatted[:limit] == [f"step {index}" for index in range(limit)]
+        assert formatted[limit:] == ["... 7 further warnings were cut ..."]
+
+    def test_a_run_that_warns_on_every_pass_leaves_a_bounded_verdict(self, tmp_path: Path) -> None:
+        directory = _exercise_dir(tmp_path, "def check(mod):\n    return None\n")
+        (directory / "exercise.py").write_text(
+            "import warnings\nfor index in range(5000):\n    warnings.warn(f'step {index}')\n",
+            encoding="utf-8",
+        )
+        out = tmp_path / "result.json"
+
+        assert worker_module.main([str(directory), str(out)]) == worker_module.EXIT_OK
+
+        warned = json.loads(out.read_text(encoding="utf-8"))["warnings"]
+        cut = 5000 - worker_module.MAX_WARNINGS
+        assert len(warned) == worker_module.MAX_WARNINGS + 1
+        assert warned[-1] == f"... {cut} further warnings were cut ..."
+
     def test_the_fallback_cannot_be_broken_by_its_own_warnings(self, tmp_path: Path) -> None:
         """Whatever would not serialize may sit in the warnings as well."""
         out = tmp_path / "r.json"

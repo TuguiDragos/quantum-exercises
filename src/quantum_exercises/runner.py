@@ -23,6 +23,10 @@ Outcome = Literal["pass", "fail", "error", "internal_error", "timeout", "crash"]
 # Caps memory use when an exercise prints in a runaway loop.
 MAX_CAPTURED_BYTES = 64 * 1024
 
+# The worker clips what it writes, so a verdict stays under 3 MiB even when every
+# character needs escaping. Reading is bounded anyway: other code can write there.
+MAX_VERDICT_BYTES = 4 * 1024 * 1024
+
 
 @dataclass
 class RunResult:
@@ -286,10 +290,33 @@ def _read_payload(path: Path) -> dict | None:
     if not path.is_file():
         return None
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+        with path.open("rb") as handle:
+            raw = handle.read(MAX_VERDICT_BYTES + 1)
+        if len(raw) > MAX_VERDICT_BYTES:
+            return _oversized_verdict()
+        # ValueError covers bytes that are not UTF-8 as well as broken JSON.
+        payload = json.loads(raw)
+    except (ValueError, OSError):
         return None
     return payload if isinstance(payload, dict) else None
 
 
-__all__ = ["MAX_CAPTURED_BYTES", "Outcome", "RunResult", "ran_on", "run_exercise"]
+def _oversized_verdict() -> dict:
+    return {
+        "outcome": "internal_error",
+        "message": "The verdict of this run was too large to read, so your answer was not judged.",
+        "detail": (
+            f"The verdict file holds more than {MAX_VERDICT_BYTES // (1024 * 1024)} MiB, "
+            "far more than a verdict needs."
+        ),
+    }
+
+
+__all__ = [
+    "MAX_CAPTURED_BYTES",
+    "MAX_VERDICT_BYTES",
+    "Outcome",
+    "RunResult",
+    "ran_on",
+    "run_exercise",
+]

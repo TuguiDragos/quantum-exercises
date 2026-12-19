@@ -63,12 +63,14 @@ def test_the_lockfile_carries_the_current_version(pyproject: dict, root: Path) -
 class TestTheWheelCarriesTheCourse:
     """`pip install` must ship the course, or `qx init` has nothing to copy."""
 
+    COURSE_PARTS = ("exercises", "notebooks")
+
     @staticmethod
-    def _force_include(pyproject: dict) -> dict:
-        return pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
+    def _wheel(pyproject: dict) -> dict:
+        return pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]
 
     def test_the_exercises_and_the_notebooks_are_included(self, pyproject: dict) -> None:
-        included = self._force_include(pyproject)
+        included = self._wheel(pyproject)["only-include"]
         assert "exercises" in included, "a wheel without the exercises is a tool with no course"
         assert "notebooks" in included
 
@@ -77,20 +79,34 @@ class TestTheWheelCarriesTheCourse:
         from quantum_exercises.registry import BUNDLED_COURSE
 
         expected = f"quantum_exercises/{BUNDLED_COURSE.name}"
-        for source, destination in self._force_include(pyproject).items():
-            assert destination.startswith(f"{expected}/"), (
-                f"{source} is packaged at {destination}, outside {expected}"
+        sources = self._wheel(pyproject)["sources"]
+        for part in self.COURSE_PARTS:
+            assert sources[part] == f"{expected}/{part}", (
+                f"{part} is packaged at {sources[part]}, not under {expected}"
             )
+
+    def test_the_course_is_selected_rather_than_forced(self, pyproject: dict) -> None:
+        """force-include skips the exclude list and .gitignore, so leftovers ship with it."""
+        assert "force-include" not in self._wheel(pyproject)
+
+    def test_an_editable_install_still_works(self, pyproject: dict) -> None:
+        """Without dev-mode-dirs, hatchling refuses the prefix the course rewrite changes."""
+        assert self._wheel(pyproject)["dev-mode-dirs"] == ["src"]
 
     def test_the_screenshots_stay_out(self, pyproject: dict) -> None:
         """Seven megabytes of PNGs that no learner opens."""
-        assert "readme-assets" not in self._force_include(pyproject)
+        assert "readme-assets" not in self._wheel(pyproject)["only-include"]
 
     def test_bytecode_is_excluded(self, pyproject: dict) -> None:
         """Importing a check.py in process leaves __pycache__ in the source tree."""
-        excluded = pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["exclude"]
+        excluded = self._wheel(pyproject)["exclude"]
         assert any("__pycache__" in pattern for pattern in excluded)
         assert any(pattern.endswith("*.pyc") for pattern in excluded)
+
+    def test_notebook_checkpoints_are_excluded(self, pyproject: dict) -> None:
+        """Opening a lab in Jupyter leaves .ipynb_checkpoints beside it."""
+        excluded = self._wheel(pyproject)["exclude"]
+        assert "**/.ipynb_checkpoints" in excluded
 
 
 class TestNothingPrivateIsTracked:

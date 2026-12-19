@@ -62,12 +62,18 @@ build-backend = "hatchling.build"
 package = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/quantum_exercises"]
+# Selected, not force-included: force-include skips exclude and .gitignore, and
+# a local build then shipped notebook checkpoints.
+only-include = ["src/quantum_exercises", "exercises", "notebooks"]
 exclude = ["**/__pycache__", "**/*.pyc", "**/.ipynb_checkpoints"]
+# Hatchling refuses an editable install when a rewrite below changes a prefix.
+# Putting src on the path is all one needs.
+dev-mode-dirs = ["src"]
 
 # The course ships inside the package for `qx init` to copy. Nested this deep,
 # find_project_root never mistakes it for a course to edit.
-[tool.hatch.build.targets.wheel.force-include]
+[tool.hatch.build.targets.wheel.sources]
+"src/quantum_exercises" = "quantum_exercises"
 "exercises" = "quantum_exercises/_course/exercises"
 "notebooks" = "quantum_exercises/_course/notebooks"
 

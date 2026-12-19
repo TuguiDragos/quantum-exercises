@@ -141,10 +141,17 @@ course earlier. `qx init --refresh` covers that case:
 The packaging settings live in `[tool.hatch.build.targets.wheel]` in
 `pyproject.toml`:
 
-- `force-include` maps `exercises` and `notebooks` into the package, under
+- `only-include` picks the package, `exercises` and `notebooks`. A `sources`
+  table moves the two course folders into the package, under
   `quantum_exercises/_course/`.
 - `exclude` keeps out the `__pycache__` folders that an in-process import of a
-  `check.py` leaves behind.
+  `check.py` leaves behind, and the `.ipynb_checkpoints` folders that Jupyter
+  leaves beside a notebook. The patterns in `.gitignore` apply too. Neither
+  applies to files added with `force-include`, which is why the course is
+  picked this way.
+- `dev-mode-dirs` makes an editable install put `src` on the Python path.
+  Without it, hatchling refuses an editable install, because `sources` moves
+  the course to a new folder.
 
 `readme-assets` stays out of the wheel. It holds about seven megabytes of images
 that no reader of the installed package opens. The setting

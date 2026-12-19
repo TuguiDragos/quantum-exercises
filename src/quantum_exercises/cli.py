@@ -632,17 +632,19 @@ def _save_account() -> None:
         )
     )
 
-    # getpass falls back to echoing input with only a warning; refuse instead.
-    with warnings.catch_warnings(record=True) as echoed:
-        warnings.simplefilter("always", getpass_module.GetPassWarning)
-        token = getpass("API key (input hidden): ").strip()
-    if any(issubclass(w.category, getpass_module.GetPassWarning) for w in echoed):
-        ui.error(
-            "This terminal cannot hide what you type, so the key would be echoed. "
-            "Nothing was saved. Run this from a normal terminal, or set the "
-            "QISKIT_IBM_TOKEN environment variable instead."
-        )
-        raise typer.Exit(code=1)
+    # When getpass cannot hide input it warns, then reads with echo. As an error the
+    # warning stops it before the prompt, so the prompt only shows when it is true.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass_module.GetPassWarning)
+        try:
+            token = getpass("API key (input hidden): ").strip()
+        except getpass_module.GetPassWarning as exc:
+            ui.error(
+                "This terminal cannot hide what you type, so qx did not ask for the key. "
+                "Nothing was saved. Run this from a normal terminal, or set the "
+                "QISKIT_IBM_TOKEN environment variable instead."
+            )
+            raise typer.Exit(code=1) from exc
 
     if not token:
         ui.warn("No key entered, nothing was saved.")

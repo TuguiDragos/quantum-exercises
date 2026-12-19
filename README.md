@@ -389,7 +389,7 @@ It asks for two things. Only the first one is required.
 | API key | Create one on the dashboard of [IBM Quantum Platform](https://quantum.cloud.ibm.com), or in [IBM Cloud, Manage &rsaquo; Access (IAM) &rsaquo; API keys](https://cloud.ibm.com/iam/apikeys). Copy it right away: IBM shows it only once. |
 | Instance CRN | Optional. Press Enter to skip it, and Qiskit picks an instance for you. Each instance has a plan, such as the free Open Plan or a paid plan, and you can have several instances. Fill in the CRN, short for Cloud Resource Name, only to make one of them the default. The Instances page of IBM Quantum Platform lists your instances with their CRNs. |
 
-The key stays hidden while you type it, so it never appears on screen or in your shell history. If your terminal cannot hide what you type, Python warns you before you type. `qx` then refuses to save the key.
+The key stays hidden while you type it, so it never appears on screen or in your shell history. If your terminal cannot hide what you type, `qx` stops before it asks for the key, and nothing is saved.
 
 Qiskit stores the key unencrypted in `~/.qiskit/qiskit-ibm.json`. That file is in your home folder, outside the course. So a git commit in your course cannot pick it up by accident. On macOS and Linux, `qx` also makes the file readable only by you.
 

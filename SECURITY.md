@@ -58,9 +58,9 @@ When you do save one:
 - These modes exist on macOS and Linux. Windows ignores them, and `qx doctor`
   skips the check there.
 - `qx` reads the key with terminal echo turned off, so the key does not appear
-  as you type. If the terminal cannot turn echo off, Python prints
-  `Warning: Password input may be echoed.` before the prompt. What you type may
-  then show on screen, and `qx` refuses to save it.
+  as you type. If the terminal cannot turn echo off, `qx` stops before it shows
+  the prompt. So you never type the key where it would show on screen, and
+  nothing is saved.
 - No command prints the key or the contents of the file. `qx doctor` shows only
   the name and the channel of each saved account. With `--online`, it also
   shows how many QPUs it can see and names up to four of them. It can also name

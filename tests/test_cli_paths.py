@@ -663,6 +663,26 @@ class TestSaveAccount:
         assert "cannot hide what you type" in result.stdout
         assert calls == []
 
+    def test_the_fallback_python_uses_is_stopped_before_its_prompt(self, monkeypatch) -> None:
+        """Python's own fallback warns, then prompts and reads with echo on.
+
+        A prompt that says the input is hidden must not show there, and nothing may
+        be read: by the time qx saw the key, it would already be on screen.
+        """
+        import getpass as getpass_module
+
+        calls = []
+        self._fake_runtime(monkeypatch, lambda **kw: calls.append(kw))
+        monkeypatch.setattr("getpass.getpass", getpass_module.fallback_getpass)
+
+        result = _invoke("doctor", "--save-account", input="typed-key\n")
+
+        assert result.exit_code == 1
+        assert "did not ask for the key" in " ".join(result.stdout.split())
+        assert "input hidden" not in result.output
+        assert "may be echoed" not in result.output
+        assert calls == []
+
     def test_missing_runtime_package_is_reported(self, monkeypatch) -> None:
         import builtins
 

@@ -287,10 +287,12 @@ def _v1_result_api(exc: BaseException) -> Translation | None:
     if "'PrimitiveResult' object has no attribute 'get_counts'" not in str(exc):
         return None
     return Translation(
-        "`result.get_counts()` is the old V1 API and no longer exists.",
-        "A V2 result is a list of per-circuit results. Reach the counts in three steps: "
-        "`result[0]` picks your circuit, `.data` opens its classical registers, then "
-        "`.meas.get_counts()` reads the register that `measure_all()` created.",
+        "A V2 primitive result has no `get_counts()` of its own.",
+        "It holds one result per circuit, indexed like a list. Reach the counts in three "
+        "steps: `result[0]` picks your circuit, `.data` opens its classical registers, then "
+        "`.meas.get_counts()` reads the register that `measure_all()` created. The "
+        "`result.get_counts()` of older tutorials belongs to `backend.run(...).result()`, "
+        "a different object.",
     )
 
 

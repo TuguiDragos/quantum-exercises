@@ -1,24 +1,32 @@
 # 14 - A Bell state on a real machine
 
-Two qubits, two gates, one measurement. It is the smallest circuit that is worth
-putting on real hardware: it takes seconds of QPU time, and what comes back is a
-correlation you can read straight off the histogram together with the noise sitting
-on top of it. The runner checks the state you built before anything is sent, so
-you know it is the entangled one; the counts themselves prove correlation rather
-than entanglement, and exercise 20 is where that distinction is settled.
+Two qubits, two gates, one measurement. This is the smallest circuit worth
+putting on real hardware. A QPU, or quantum processing unit, is the quantum chip
+itself. This circuit needs only a few seconds of its time. What comes back is a
+correlation you can read straight off the histogram, with the noise sitting on
+top of it.
+
+Before anything is sent, the runner checks the state your circuit builds, so you
+know it is the entangled one. The counts alone prove only correlation. Proving
+entanglement takes more, and exercise 20 is where that difference gets settled.
 
 ## You do not need an IBM account
 
-The runner picks the most real backend it can reach, in this order:
+The runner picks the most realistic backend it can reach, in this order:
 
-1. a real IBM QPU, if you have an account and one is available
-2. a local simulator carrying a **noise model copied from real hardware**, so the
+1. a real IBM QPU, if you have an account, one is available, and you agree to
+   send the job
+2. a local simulator with a noise model taken from a real IBM device, so the
    results still look like an experiment
-3. a plain noiseless simulator
+3. a plain simulator with no noise
 
-Whichever it lands on is printed with your result, and `qx list` records it. You
-can finish this exercise on a plane. To set up an account, see
-`qx doctor --save-account`.
+The noise model comes from `FakeManilaV2`, a saved snapshot of a five-qubit IBM
+device. The plain simulator is used only if that snapshot fails to load.
+
+Your result says which backend ran it, and `qx list` records that next to the
+exercise. You can finish this exercise on a plane. To set up an account, run
+`qx doctor --save-account`, then `qx doctor --online` to check that IBM accepts
+it.
 
 To force the offline path even when you do have an account:
 
@@ -26,7 +34,8 @@ To force the offline path even when you do have an account:
 QX_OFFLINE=1 qx run 14
 ```
 
-PowerShell has no prefix form, so set it first. It stays set for that window:
+PowerShell has no such prefix form, so set the variable first. It stays set for
+the rest of that PowerShell session:
 
 ```powershell
 $env:QX_OFFLINE = '1'; qx run 14
@@ -34,17 +43,20 @@ $env:QX_OFFLINE = '1'; qx run 14
 
 ## The step that is not optional
 
-On a simulator you can hand over any circuit and it works. Hardware is not like
-that. A QPU implements a small fixed set of physical operations, and its qubits
-are not all connected to each other. Your circuit has to be rewritten into that
-instruction set first. The result is called an **ISA circuit**, for Instruction
-Set Architecture.
+A plain simulator accepts almost any circuit you give it. Hardware is stricter. A
+QPU runs a small, fixed set of physical operations, and its qubits are not all
+connected to each other. Your circuit has to be rewritten into that instruction
+set first. This rewriting is called transpiling. The result is called an ISA
+circuit, where ISA stands for Instruction Set Architecture.
 
-Submit a non-ISA circuit and it is rejected. There is no automatic fallback.
+IBM rejects any circuit that is not an ISA circuit, and it does not rewrite the
+circuit for you. A simulator that copies a real device, like the noise-modelled
+one above, refuses it too. The runner checks your circuit before anything is
+sent, and names any instruction the backend cannot run.
 
-`h` is a good example: no IBM QPU implements a Hadamard directly. Transpiling
-turns it into a sequence of `rz` and `sx` rotations that produce the same effect.
-You can watch it happen:
+`h` is a good example: no IBM QPU runs a Hadamard directly. Transpiling turns it
+into a sequence of `rz` and `sx` rotations with the same effect. You can watch it
+happen:
 
 ```bash
 QX_OFFLINE=1 uv run python -c "
@@ -57,19 +69,25 @@ print('after :', dict(to_isa(qc, b).count_ops()))
 "
 ```
 
-That one is written for bash or zsh. PowerShell does not carry a string across
-lines the same way, so set `$env:QX_OFFLINE` as above and put the Python on a
-single line, separated by semicolons.
+That command works in a clone of the repository, where uv finds the project
+environment. Anywhere else, such as a course folder made by `qx init`, start it
+with `uv run --with quantum-exercises python` instead.
+
+It is also written for bash or zsh. In PowerShell, set `$env:QX_OFFLINE` first,
+as shown above, and leave out the `QX_OFFLINE=1` prefix. If the multi-line string
+gives you trouble there, put the Python on a single line, with semicolons between
+the statements.
 
 ## Your task
 
-Implement two functions in `exercise.py`:
+Write two functions in `exercise.py`:
 
-- `build_bell()` returns a two-qubit Bell circuit **with measurement**
-- `to_isa(circuit, backend)` rewrites a circuit into that backend's instruction set
+- `build_bell()` returns a two-qubit Bell circuit, with its measurement included.
+- `to_isa(circuit, backend)` rewrites a circuit into the instruction set of that
+  backend, and returns the result.
 
-For the second one you want `generate_preset_pass_manager`, which builds a
-transpiler configured for a specific backend, and then `.run()` on the circuit.
+For the second one, use `generate_preset_pass_manager`. It builds a transpiler
+set up for one specific backend. Then call `.run()` on it, with your circuit.
 
 ## Run it
 
@@ -77,11 +95,27 @@ transpiler configured for a specific backend, and then `.run()` on the circuit.
 qx run 14
 ```
 
-If a real QPU picks up the job, this can sit in a queue for a while. The time
-limit is 15 minutes; raise it with `qx run 14 --timeout 3600`.
+Before anything goes to a real QPU, `qx` asks IBM which QPU is least busy. That
+question sends no job and costs no QPU time. `qx` shows you the answer and how
+many jobs are ahead of yours, then asks whether to send it.
+
+- If you answer no, nothing is sent and nothing is checked. To check your work on
+  the simulator instead, use `QX_OFFLINE=1`.
+- If you answer yes, `qx` waits up to three hours for the result, because a real
+  queue can take that long. Ctrl-C stops the wait. The job itself keeps running
+  at IBM.
+
+`--timeout` sets a different limit, in seconds, so `qx run 14 --timeout 3600`
+waits one hour. On a simulator the limit is 15 minutes, unless you pass
+`--timeout`.
+
+`qx` never sends a job without asking first. With no terminal to answer in, as in
+a script or an editor task, it stays on a local simulator. So does `qx watch`,
+which re-runs on every save. The question is also skipped when there is no
+account, no network, or `QX_OFFLINE` is set.
 
 ## What you should expect to see
 
-If you land on real hardware or the noise-modelled simulator, `01` and `10` will
-show up, at a few percent. Exercise 11 said an ideal Bell state can never produce
-those. Both statements are true, and reconciling them is exercise 15.
+On real hardware or on the noise-modelled simulator, `01` and `10` show up at a
+few percent. Exercise 11 said an ideal Bell state can never produce those. Both
+statements are true, and exercise 15 reconciles them.

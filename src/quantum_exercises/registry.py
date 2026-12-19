@@ -1,7 +1,8 @@
 """Discover exercises on disk and read their metadata.
 
 Ordering comes from the numeric directory prefix, so adding an exercise means
-creating one directory. There is no central index file to forget to update.
+creating one directory. There is no central index file. The table in the main
+README lists the exercises by hand, and a test checks that it still matches.
 """
 
 from __future__ import annotations

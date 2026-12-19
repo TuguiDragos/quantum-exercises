@@ -1,5 +1,5 @@
 title = "A Bell state on a real machine"
 act = "Act III - The real world"
-summary = "Transpile to the backend's instruction set and run. Falls back to a noise-modelled simulator when there is no account or no quota."
+summary = "Transpile to the instruction set of the backend and run. With no account, no reachable QPU, or QX_OFFLINE set, it runs on a noise-modelled simulator."
 hardware = true
 timeout = 900

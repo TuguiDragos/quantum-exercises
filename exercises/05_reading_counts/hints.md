@@ -1,8 +1,8 @@
 ## Hint 1
 
-Both functions are one line. Neither needs a loop.
+Each function fits on one line, and neither needs a loop.
 
-Build the expression left to right, and print what you have at each step if it
+Build the expression from left to right. Print what you have at each step if it
 helps:
 
 ```python
@@ -13,16 +13,17 @@ result[0].data  # DataBin, the bag of classical registers
 
 ## Hint 2
 
-From the `DataBin`, reach the register by name. `measure_all()` called it `meas`,
+From the `DataBin`, reach the register by its name. `measure_all()` named it `meas`,
 so `result[0].data.meas` gives you a `BitArray`.
 
-A `BitArray` holds one bitstring per shot. Two useful things on it:
+A `BitArray` holds one bitstring per shot. Two things on it are useful here:
 
-- `.get_counts()` tallies those bitstrings into a dict
-- `.num_shots` says how many there are
+- `.get_counts()` tallies those bitstrings into a dict.
+- `.num_shots` says how many shots there are. It is an attribute, so it takes no
+  parentheses.
 
-If you get `AttributeError: 'DataBin' object has no attribute ...`, you guessed
-the register name wrong. Run `list(result[0].data.keys())` to see the real one.
+If you get `AttributeError: 'DataBin' object has no attribute ...`, you guessed the
+register name wrong. Run `list(result[0].data.keys())` to see the real one.
 
 ## Hint 3
 
@@ -35,4 +36,4 @@ def read_shots(result):
     return result[0].data.meas.num_shots
 ```
 
-`sum(read_counts(result).values())` would work just as well for the second one.
+For the second function, `sum(read_counts(result).values())` works as well.

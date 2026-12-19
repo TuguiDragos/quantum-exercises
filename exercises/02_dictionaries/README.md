@@ -1,22 +1,23 @@
 # 02 - Counts is just a dictionary
 
-Every measurement result you will see in this course arrives in the same shape:
+When you sample a circuit in this course, you end up with counts in this shape:
 
 ```python
 {"00": 508, "11": 516}
 ```
 
-Keys are the outcomes, as strings of bits. Values are how many of your shots
-produced that outcome. That is the whole data structure. No quantum magic.
+This is a counts dictionary. A shot is one run of the circuit, which ends in one
+measured outcome. The keys are the outcomes, written as strings of bits. The values
+say how many shots produced each outcome. That is the whole data structure, and there
+is no quantum magic in it.
 
-This exercise exists because the single most common stumbling block in the first
-week is not superposition, it is reaching for `counts[0]` and getting a
-`KeyError`. `"00"` is a string key, not a position. A dict is not a list.
+A common stumbling block in the first week has nothing to do with superposition. You
+write `counts[0]` and get a `KeyError`. A list finds items by position, such as `0`.
+A dict finds them by key, and here every key is a string such as `"00"`.
 
 ## Your task
 
-Implement three functions in `exercise.py`. You will use all three repeatedly for
-the rest of the course.
+Implement three functions in `exercise.py`:
 
 | Function | Returns |
 |---|---|
@@ -24,8 +25,16 @@ the rest of the course.
 | `most_common(counts)` | the outcome that occurred most often |
 | `outcome_probabilities(counts)` | `{outcome: estimated probability}` |
 
-The runner calls your functions with several different dictionaries, so hardcoding
-one answer will not pass.
+What the runner expects:
+
+- `total_shots({})` returns 0, because an empty result has no shots.
+- `most_common` always gets at least one outcome and never a tie, so there is one
+  right answer.
+- `outcome_probabilities` returns the same keys as its input. Each count becomes its
+  share of the shots.
+
+The runner calls your functions with several different dictionaries, so a hardcoded
+answer will not pass. Later exercises use these three ideas again and again.
 
 ## Run it
 
@@ -35,7 +44,7 @@ qx run 2
 
 ## What you should take away
 
-`outcome_probabilities` is doing real physics, even though it is three lines of
-Python. Dividing a count by the number of shots is how you estimate a probability
-from a finite sample, and it is exactly why your numbers never come out at a clean
-0.5. You are sampling, not reading a value off the state.
+`outcome_probabilities` does real physics in a few lines of Python. Dividing a count
+by the number of shots is how you estimate a probability from a finite sample. It is
+also why your numbers rarely come out at exactly 0.5. You estimate each probability
+from samples, and you never read it straight off the state.

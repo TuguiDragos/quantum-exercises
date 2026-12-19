@@ -1,21 +1,24 @@
 ## Hint 1
 
-Three built-ins do almost all the work here: `sum`, `max`, and a dict
-comprehension.
+Two built-in functions and one piece of syntax do almost all the work here: `sum`,
+`max` and a dict comprehension.
 
-For `total_shots`, remember that a dict has three views: `.keys()`, `.values()`
-and `.items()`. You want the one holding the numbers.
+For `total_shots`, remember that a dict has three views: `.keys()`, `.values()` and
+`.items()`. You want the one that holds the numbers.
 
 ## Hint 2
 
-`max(counts)` alone gives the largest **key** in alphabetical order, which is not
-what you want. `max` takes a `key=` argument telling it what to rank by:
+On its own, `max(counts)` compares the keys as strings and returns the one that sorts
+last. You need to rank the outcomes by their counts instead. `max` takes a `key=`
+argument that tells it what to rank by:
 
 ```python
 max(counts, key=lambda outcome: counts[outcome])
 ```
 
-Read that as: go through the outcomes, and rank each one by the number it maps to.
+A `lambda` is a small function written in one line. This one takes an outcome and
+returns its count. Read the whole line as: go through the outcomes, and rank each one
+by the number it maps to.
 
 For the probabilities, a dict comprehension has the shape
 `{k: f(v) for k, v in counts.items()}`.
@@ -36,5 +39,5 @@ def outcome_probabilities(counts):
     return {outcome: count / shots for outcome, count in counts.items()}
 ```
 
-Note `/` and not `//`. Integer division floors, so every probability short of a
-whole 1 comes back as 0.
+Divide with `/`. The `//` operator is floor division: it rounds the result down to a
+whole number. With it, every probability below 1 would come back as 0.

@@ -162,9 +162,9 @@ def _check_length(bloch_vector) -> None:
             raise CheckFailed(
                 f"The vector for {name} has length {length:.6f}, expected 1.",
                 detail=(
-                    "Every state a measurement-free circuit can prepare sits on the surface "
-                    "of the sphere. A shorter vector means one of the three coordinates is "
-                    "not the expectation value it should be."
+                    "Every state a one-qubit circuit without measurement can prepare sits on "
+                    "the surface of the sphere. A shorter vector means one of the three "
+                    "coordinates is not the expectation value it should be."
                 ),
             )
 
@@ -322,8 +322,9 @@ def _angles(angles, vector, name) -> tuple[float, float]:
         raise CheckFailed(
             f"`angles` raised ValueError({exc}) on {name}.",
             detail=(
-                "math.acos refuses anything outside [-1, 1], and a ratio computed from "
-                "floats can land a whisker past 1. Clamp it into range before calling acos."
+                "math.acos refuses anything outside [-1, 1]. Divided by the true length, z "
+                "always stays inside that range, so check how you computed the length. "
+                "Clamping the ratio before calling acos is a harmless safety net."
             ),
         ) from exc
     if value is None:

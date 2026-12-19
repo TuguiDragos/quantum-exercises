@@ -19,7 +19,7 @@ def check(mod):
             f"You reported Qiskit {reported!r}, but this environment has {actual!r}.",
             detail=(
                 "Read the value from the package rather than typing it in, so the answer "
-                "stays true after the next `uv sync`."
+                "stays true after the next upgrade."
             ),
         )
 
@@ -47,7 +47,7 @@ def _require_asking_the_package(mod) -> None:
     raise CheckFailed(
         "The version is written in by hand rather than read from the package.",
         detail=(
-            "A literal is right until the next `uv sync` and then quietly wrong, which is the "
+            "A literal is right until the next upgrade and then quietly wrong, which is the "
             "exact failure this exercise is about. Ask qiskit what version it is."
         ),
     )

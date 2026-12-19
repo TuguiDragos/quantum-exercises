@@ -361,21 +361,12 @@ class TestReadmeBadges:
     """Static badges state versions, so they must match what is installed."""
 
     def test_the_expected_badges_are_present(self, badges: dict[str, str]) -> None:
-        expected = {
-            "ci",
-            "verify",
-            "verified against qiskit".replace(" ", "-"),
-            "python",
-            "qiskit",
-            "qiskit-ibm-runtime",
-            "qiskit-aer",
-            "uv",
-            "ruff",
-            "license",
-            "downloads",
-        } - {"verified-against-qiskit"}  # that one has spaces in its label
+        # Five on purpose: two status badges, the Python and Qiskit versions, and PyPI.
+        expected = {"ci", "verify", "python", "qiskit", "downloads"}
         missing = expected - set(badges)
         assert not missing, f"README is missing badges: {sorted(missing)}"
+        extra = set(badges) - expected
+        assert not extra, f"README has badges beyond the five it keeps: {sorted(extra)}"
 
     def test_python_badge_matches_the_ci_matrix(self, root: Path, badges: dict[str, str]) -> None:
         # Decode first: the raw URL separates versions with %20%7C%20, and a naive
@@ -385,8 +376,8 @@ class TestReadmeBadges:
         assert shown == _ci_matrix(root), f"badge {sorted(shown)}, CI {sorted(_ci_matrix(root))}"
 
     # Verified to resolve identically on 3.11 and 3.13, unlike numpy and scipy,
-    # so these badges can state one number for the whole matrix.
-    @pytest.mark.parametrize("package", ["qiskit", "qiskit-ibm-runtime", "qiskit-aer"])
+    # so this badge can state one number for the whole matrix.
+    @pytest.mark.parametrize("package", ["qiskit"])
     def test_version_badges_match_the_installed_version(
         self, package: str, badges: dict[str, str]
     ) -> None:

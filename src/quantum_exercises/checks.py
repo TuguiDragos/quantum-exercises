@@ -216,7 +216,8 @@ def assert_state_equiv(
             detail=(
                 f"Your probabilities:   {_fmt_probs(sv)}\n"
                 f"Target probabilities: {_fmt_probs(target_sv)}\n"
-                "Note: global phase is ignored, so a phase difference is not the problem here."
+                "Note: global phase is ignored, so a global phase difference is not the problem. "
+                "A relative phase between amplitudes still counts."
             ),
         )
     return sv

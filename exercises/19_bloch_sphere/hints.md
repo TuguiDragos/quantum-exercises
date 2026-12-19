@@ -1,14 +1,15 @@
 ## Hint 1
 
-`observable_y` is built exactly like the two given above it. One letter changes.
+`observable_y` is built exactly like the two observables given above it. One
+letter changes.
 
-For `bloch_vector`, you already have everything: `expectation` is sitting in the
-file, and you have three observables. Call it three times on the same circuit,
-once per axis, and return the answers in the order `(x, y, z)`.
+For `bloch_vector`, you already have everything you need: `expectation` is in
+the file, and so are the observables for X and Z. Call `expectation` three times
+on the same circuit, once per axis. Return the answers in the order `(x, y, z)`.
 
-Check yourself before moving on. An empty one-qubit circuit is the state `|0>`,
-and it should come back as `(0, 0, 1)`. If your z is not 1, it is not `<Z>` you
-are computing.
+Check yourself before you move on. An empty one-qubit circuit is the state
+`|0>`, and it should come back as `(0, 0, 1)`. If your z is not 1, you are not
+computing `<Z>`.
 
 ## Hint 2
 
@@ -24,14 +25,15 @@ def bloch_vector(circuit):
     )
 ```
 
-For `angles`, take the two halves separately.
+For `angles`, work out the two halves separately.
 
-`theta` comes from the height: unpack the triple, get the length with Pythagoras
-in three dimensions, and take `math.acos` of `z / length`. Do not assume the
-length is 1. It is 1 for every state here, but computing it costs one line and
-keeps the function honest.
+`theta` comes from the height. Unpack the triple, get the length with
+Pythagoras in three dimensions, and take `math.acos` of `z / length`. Do not
+assume that the length is 1. The runner also tests a point inside the sphere,
+with length 0.5. There, `math.acos(z)` without the division gives the wrong
+angle.
 
-`phi` comes from the shadow the point casts on the equator, which is just the
+`phi` comes from the shadow that the point casts on the equator, which is the
 `(x, y)` pair. The angle of a two-dimensional vector is `math.atan2`, and it
 wants `y` before `x`.
 
@@ -46,18 +48,19 @@ def angles(vector):
     return theta, phi
 ```
 
-Three things worth knowing about that last line.
+Three things are worth knowing about this code.
 
-`math.atan2(y, x)` and not `atan2(x, y)`. Swapping them measures the angle from
-the Y axis instead of from X, so `|+>` comes back as `pi/2` where it should be
-`0`. The two orders agree only where `x` and `y` are equal.
+First, write `math.atan2(y, x)`, not `atan2(x, y)`. Swapping the arguments
+measures the angle from the Y axis instead of from X. Then `|+>` comes back as
+`pi/2` instead of `0`. The two orders agree only where `x` and `y` are equal.
 
-Do not reach for `atan(y / x)`. It cannot tell `|+>` from `|->`, because both
-have `y / x` equal to zero, and it divides by zero on the Y axis. `atan2` keeps
+Second, do not use `atan(y / x)`. It cannot tell `|+>` from `|->`, because both
+have `y / x` equal to zero. It also divides by zero on the Y axis. `atan2` keeps
 the two signs apart and handles the axes.
 
-The clamping in `acos` is defensive. On the states this exercise uses the
-Estimator returns an exact 1 and -1 at the poles, so the ratio lands in range on
-its own. It stops being guaranteed the moment the numbers come from anywhere
-less exact, a sampled estimator for instance, and `math.acos` raises `ValueError`
-rather than returning something slightly wrong.
+Third, the clamp in `acos` is a safety net. At the poles, the Estimator returns
+exactly 1 and -1. You also divide `z` by a length computed from the same three
+numbers. So the ratio stays between -1 and 1 for the vectors in this exercise,
+even with rounding. But `math.acos` raises `ValueError` for any number outside
+that range, however small the excess. It does not return a slightly wrong
+angle. The clamp guards against that, in case a ratio ever lands a hair past 1.

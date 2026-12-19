@@ -280,10 +280,11 @@ def _summary(observed, fixed, before, after) -> str:
             "the same overshoot seen twice, and they are not a mistake in your code:",
             "the raw inverse extrapolated further than 4096 shots can support.",
             "",
-            "This is why production tools fit the nearest valid distribution instead",
-            "of inverting outright. That trades a little bias for an answer that is",
-            "always physical. The raw inverse is worth meeting first because you can",
-            "see every step of it, including this one.",
+            "This is why real tools can add one more step: they fit the nearest",
+            "valid distribution to the result. Qiskit offers that step as",
+            "QuasiDistribution.nearest_probability_distribution. It trades a little",
+            "bias for an answer that is always physical. The raw inverse is worth",
+            "meeting first because you can see every step of it, including this one.",
         ]
     return "\n".join(rows + tail)
 

@@ -2,19 +2,21 @@ cff-version: 1.2.0
 message: "If you use this project, please cite it as below."
 title: "quantum-exercises: hands-on Qiskit exercises, from an empty laptop to real IBM hardware"
 abstract: >-
-  A command line course of twenty exercises in quantum computing with Qiskit,
-  taking a learner from an unprepared machine to a circuit executed on real IBM
-  hardware, and on to the CHSH inequality, whose quantum value exceeds the bound
-  any classical explanation allows. Answers are verified by inspecting the Qiskit
-  objects a learner's code produces rather than by comparing source text or
-  program output: states
-  and operators are compared up to global phase, and measurement counts are
-  tested against statistical tolerances derived from the binomial standard error
-  and a chi-square goodness-of-fit test, never for equality. Each submission runs
-  in a separate process, and failures are reported in the language of the
-  problem rather than as a Python traceback. Every reference solution is re-run
-  on the 1st and the 15th of each month against the current Qiskit release, so
-  the material cannot rot silently as the library changes.
+  A command line course of twenty exercises in quantum computing with Qiskit.
+  It takes a learner from a machine with nothing set up to an optional run on
+  real IBM hardware, and on to the CHSH inequality, where the quantum value of
+  2√2 exceeds the bound of 2 that any local classical explanation allows. The
+  checks inspect the objects that the code of a learner produces, mostly Qiskit
+  circuits, states and operators. They do not compare source code or printed
+  output with a model answer. States and unitary operators are compared up to
+  global phase, which has no physical effect. When measured counts are compared
+  with a prediction, the checks allow for chance, with tolerances such as the
+  binomial standard error of each outcome and a chi-square goodness-of-fit test.
+  Each answer runs in a separate process. When it fails, the course explains the
+  failure in terms of the problem instead of showing a Python traceback. On the
+  1st and the 15th of each month, every reference solution runs again against
+  the newest Qiskit release that the project allows, so a Qiskit change that
+  breaks the course does not go unnoticed.
 type: software
 authors:
   - family-names: "Tugui"

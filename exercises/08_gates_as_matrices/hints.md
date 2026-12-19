@@ -1,23 +1,24 @@
 ## Hint 1
 
-CNOT applies an X to the target when the control is 1. You want something that
-applies a Z to the target when the control is 1.
+A CNOT applies an X to the target qubit when the control qubit is 1. X is the
+NOT gate: it swaps 0 and 1. You want a gate that applies a Z to the target when
+the control is 1. Z leaves |0> alone and flips the sign of |1>.
 
-So the question becomes: how do you turn an X into a Z?
+So the whole task comes down to one step: turning an X into a Z.
 
 ## Hint 2
 
-The Hadamard gate swaps the X and Z axes. Concretely:
+The Hadamard gate swaps the roles of X and Z. In symbols:
 
 ```
 H X H = Z
 ```
 
-So if you sandwich the target qubit of your CNOT between two Hadamards, the X that
-CNOT applies becomes a Z.
+So put the target qubit of your CNOT between two Hadamards. The X that the CNOT
+applies then acts as a Z.
 
-Sandwich means one `h` before the `cx` and one after, both on the **target**
-qubit, not the control.
+That means one `h` before the `cx` and one after it, both on the target qubit.
+Hadamards on the control qubit give a different matrix.
 
 Watch the matrix change as you experiment:
 
@@ -30,6 +31,10 @@ print(Operator(qc).data.real)
 "
 ```
 
+That command works in a clone of the repository, where uv finds the project
+environment. Anywhere else, such as a course folder made by `qx init`, start it
+with `uv run --with quantum-exercises python` instead.
+
 ## Hint 3
 
 ```python
@@ -39,5 +44,5 @@ qc.cx(0, 1)
 qc.h(1)
 ```
 
-Because CZ is symmetric, `qc.h(0); qc.cx(1, 0); qc.h(0)` gives the same matrix and
-passes too.
+CZ treats both of its qubits the same way. So `qc.h(0); qc.cx(1, 0); qc.h(0)`
+gives the same matrix and passes too.

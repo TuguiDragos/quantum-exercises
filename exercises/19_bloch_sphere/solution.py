@@ -29,8 +29,8 @@ def bloch_vector(circuit):
 def angles(vector):
     x, y, z = vector
     length = math.sqrt(x * x + y * y + z * z)
-    # Clamping is defensive. These coordinates are exact at the poles, but acos
-    # raises on anything past 1, and less exact coordinates get there.
+    # Clamping is a safety net. Even after rounding, the length is never below
+    # abs(z), so z / length stays in [-1, 1], and acos raises only outside it.
     theta = math.acos(max(-1.0, min(1.0, z / length)))
     phi = math.atan2(y, x)
     return theta, phi

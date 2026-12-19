@@ -177,7 +177,7 @@ def test_v1_result_api() -> None:
         )
     )
     assert translation is not None
-    assert "old V1 API" in translation.message
+    assert "has no `get_counts()` of its own" in translation.message
 
 
 def test_wrong_databin_field() -> None:

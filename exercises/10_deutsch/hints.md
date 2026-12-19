@@ -1,7 +1,7 @@
 ## Hint 1
 
-`deutsch` is four lines and you have written three of them before. It is exercise
-09's `qc_flip` with the oracle where the `z` used to be.
+`deutsch` needs four lines, and you have written three of them before. It is
+`qc_flip` from exercise 09, with the oracle where the `z` used to be.
 
 ```python
 qc.h(0)
@@ -10,23 +10,23 @@ qc.h(0)
 qc.measure_all()
 ```
 
-`is_balanced` is one line. Exercise 02 gave you the pattern for finding the key
-with the largest value.
+`is_balanced` needs one line. Exercise 02 showed you how to find the key with the
+largest value.
 
 ## Hint 2
 
-Inserting one circuit into another:
+To insert one circuit into another:
 
 ```python
 qc.compose(oracle, inplace=True)
 ```
 
-`inplace=True` modifies `qc` rather than returning a new circuit. Without it,
-nothing happens to `qc` and every function looks constant.
+`inplace=True` changes `qc` itself. Without it, `compose` returns a new circuit
+and leaves `qc` as it was. Then every function looks constant.
 
-Exactly one `compose` call. If you write two, the two sign flips undo each other
-and both balanced functions come back looking constant. That is worth trying once
-on purpose, so you see what a wasted query costs.
+Call `compose` exactly once. With two calls, the two sign flips undo each other,
+and both balanced functions come back looking constant. Try it once on purpose,
+to see what a wasted query costs.
 
 For `is_balanced`, measuring `1` is the balanced verdict:
 
@@ -50,6 +50,18 @@ def is_balanced(counts: dict[str, int]) -> bool:
     return max(counts, key=lambda outcome: counts[outcome]) == "1"
 ```
 
-Once it passes, try printing `Statevector` before the final Hadamard for a
-constant and a balanced oracle. The two states differ only by which amplitude
-carries the minus sign, and that sign is the entire answer.
+Once it passes, look at the state right before the final Hadamard. Add these lines
+at the end of `exercise.py`, then run it again:
+
+```python
+from qiskit.quantum_info import Statevector
+
+qc = QuantumCircuit(1)
+qc.h(0)
+qc.compose(balanced_not(), inplace=True)
+print(Statevector(qc))
+```
+
+Try a constant oracle too. For a constant oracle, the two amplitudes have the same
+sign. For a balanced one, they have opposite signs. That relative sign is the
+whole answer.

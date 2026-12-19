@@ -47,7 +47,7 @@ def bloch_vector(circuit):
 #           phi = atan2(y, x)
 #
 #       math.atan2 takes y FIRST. That order looks backwards and is the single
-#       most common mistake here. It returns a value between -pi and pi, which
-#       is what the runner expects, so do not shift it.
+#       most common mistake here. It returns a value between -pi and pi. The runner
+#       compares angles around the circle, so you do not need to shift it.
 def angles(vector):
     return None

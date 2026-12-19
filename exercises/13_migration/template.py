@@ -22,7 +22,7 @@ qc.h(0)
 qc.cx(0, 1)
 qc.measure([0, 1], [0, 1])
 
-# TODO: replace these three lines with the Qiskit 2.x way of running a circuit.
+# TODO: replace these four lines with the Qiskit 2.x way of running a circuit.
 #       `result` should hold the finished V2 result, and `counts` the dictionary.
 backend = Aer.get_backend("qasm_simulator")
 job = execute(qc, backend, shots=SHOTS)

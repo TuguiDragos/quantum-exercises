@@ -45,11 +45,10 @@ def check(mod):
         raise CheckFailed(
             "`result` has a .get_counts() method, so it is not a V2 primitive result.",
             detail=(
-                "That is what `backend.run(...).result()` hands back, and it is a current "
-                "API rather than a dead one: exercise 14 reads a hardware result exactly "
-                "that way. execute() had two replacements, and the one practised here is "
-                "the primitive, whose result is indexed per circuit. Build it with "
-                "StatevectorSampler."
+                "That is what `backend.run(...).result()` hands back. It still works on "
+                "local simulators such as Aer, but IBM hardware no longer accepts "
+                "`backend.run()`. The replacement practised here is the primitive, whose "
+                "result is indexed per circuit. Build it with StatevectorSampler."
             ),
         )
 
@@ -97,9 +96,10 @@ def check(mod):
             "What execute() used to hide:\n\n"
             "  execute(qc, backend, shots=1024)\n"
             "      = transpile(qc, backend)  then  backend.run(..., shots=1024)\n\n"
-            "The V2 primitives split those steps apart on purpose. For local work\n"
-            "StatevectorSampler does both for you; for hardware, exercise 14 makes\n"
-            "you do the transpile step yourself, because there it is not optional.",
+            "The V2 primitives split those steps apart on purpose. For local work,\n"
+            "StatevectorSampler simulates your circuit as it is, with no transpile\n"
+            "step. For hardware, exercise 14 makes you transpile it yourself,\n"
+            "because there it is not optional.",
             caption="Why the API changed",
         ),
     ]

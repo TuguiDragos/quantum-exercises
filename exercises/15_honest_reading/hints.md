@@ -1,19 +1,20 @@
 ## Hint 1
 
-Both functions have the same shape: add up the shots on some outcomes, then divide
-by the total number of shots.
+Both functions have the same shape. Add up the shots on some outcomes, then
+divide by the total number of shots.
 
-`AGREEING` and `DISAGREEING` are already defined at the top of the file, so you do
-not need to write the outcome names out again.
+`AGREEING` and `DISAGREEING` are already defined at the top of the file. You do
+not need to write out the outcome names again.
 
-For `explanation`, ask yourself what would have to be true for each of the three
-answers, and check it against the numbers. 93% of the shots agreed.
+For `explanation`, ask what would have to be true for each of the three answers.
+Then check each one against the numbers: 93% of the shots agreed.
 
 ## Hint 2
 
-The one trap is missing keys. Look at the last test case in the runner's output:
-some results simply do not contain `10` at all. `counts["10"]` raises `KeyError`;
-`counts.get("10", 0)` returns 0.
+The one trap is missing keys. The runner tests your functions on six results,
+and some of them leave outcomes out. The ideal simulator case has no `01` and no
+`10` at all, and the last case has no `10`. When a key is missing,
+`counts["10"]` raises `KeyError`, while `counts.get("10", 0)` returns 0.
 
 ```python
 shots = sum(counts.values())
@@ -21,9 +22,9 @@ agreed = sum(counts.get(outcome, 0) for outcome in AGREEING)
 return agreed / shots
 ```
 
-For the question: if the circuit were wrong, agreement would be near 50%, not 93%.
-If an ideal Bell state genuinely produced those outcomes, a noiseless simulator
-would show them too, and it does not.
+For the question: if the circuit were missing its `cx`, agreement would be near
+50%, far from 93%. And if an ideal Bell state really produced those outcomes, a
+noiseless simulator would show them too. It does not.
 
 ## Hint 3
 
@@ -41,5 +42,5 @@ def disagreement_rate(counts):
 explanation = "noise"
 ```
 
-`1 - agreement_rate(counts)` also works for the second one, and makes the "they
-must add to 1" property obvious.
+`1 - agreement_rate(counts)` also works for the second function. It also makes
+it obvious that the two rates add up to 1.

@@ -1,7 +1,7 @@
 name: verify
 
 # Does the curriculum still work against today's Qiskit? "latest" ignores
-# uv.lock on purpose. The costly locked OS matrix runs only on the 1st.
+# uv.lock on purpose. The larger locked OS matrix runs only on the 1st.
 #
 # Two cron entries rather than "1,15": github.event.schedule reports the cron
 # string, so the jobs need distinct strings to tell the days apart.

@@ -1,7 +1,8 @@
 """Backend selection with graceful degradation.
 
 The hardware exercise must be finishable by someone with no IBM account, no
-network, or an exhausted free quota. This module answers "give me the most real
+network, or no QPU time left; QX_OFFLINE keeps it on a simulator in every case.
+This module answers "give me the most real
 backend available right now" and says honestly which one you got.
 
 Order of preference:
@@ -178,7 +179,7 @@ def to_isa(circuit, backend, *, optimization_level: int = 1):
 def sample(circuit, selection: Selection, *, shots: int = 1024) -> dict[str, int]:
     """Run an ISA circuit on the selected backend and return counts."""
     if selection.is_hardware:
-        # The client-side Sampler that replaces SamplerV2, deprecated in runtime 0.50.
+        # The client-side executor Sampler; in runtime 0.53, SamplerV2 is an alias of it.
         from qiskit_ibm_runtime.executor_sampler import Sampler
 
         result = Sampler(mode=selection.backend).run([circuit], shots=shots).result()

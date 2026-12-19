@@ -160,7 +160,7 @@ class TestTranslations:
 
     def test_v1_result_api(self) -> None:
         exc = AttributeError("'PrimitiveResult' object has no attribute 'get_counts'")
-        assert "old V1 API" in errors.translate(exc).message
+        assert "has no `get_counts()` of its own" in errors.translate(exc).message
 
     def test_databin_field(self) -> None:
         exc = AttributeError("'DataBin' object has no attribute 'c'")

@@ -91,8 +91,9 @@ def _typed(command: str) -> str:
 
 
 EPILOG = (
-    f"Start with {_typed('qx next')}. Every command takes an exercise number, slug or"
-    f" fragment, and picks the first unfinished one when you leave it out, so"
+    f"Start with {_typed('qx next')}. The commands that act on one exercise (run, watch,"
+    f" hint, solution and reset) take its number, its slug or a fragment of the slug, and"
+    f" pick the first unfinished one when you leave it out, so"
     f" {_typed('qx run 11')}, {_typed('qx run bell')} and {_typed('qx run')} are all valid.\n\n"
     "Real IBM hardware is optional, and only exercise 14 reaches for it: everything"
     " runs on a local simulator without an account. To use one, create an API key at"
@@ -667,7 +668,7 @@ def _save_account() -> None:
 
     ui.success(f"Account saved. Verify it with `{invocation()} doctor --online`.")
     if restricted:
-        ui.info(f"{doctor_module.CREDENTIALS_PATH} is readable only by you.")
+        ui.info(f"On macOS and Linux, {doctor_module.CREDENTIALS_PATH} is readable only by you.")
     else:
         ui.warn(
             f"Could not restrict permissions on {doctor_module.CREDENTIALS_PATH}. "
@@ -678,8 +679,10 @@ def _save_account() -> None:
 def _prepare_credentials_file() -> bool:
     """Create the credentials file at 0600 before qiskit writes the token into it.
 
-    qiskit-ibm-runtime uses the umask (usually 0644) and never chmods, but keeps the
-    mode of a file that already exists, so this leaves no world-readable window.
+    qiskit-ibm-runtime before 0.53 creates the file with the umask (usually 0644) and
+    never changes its mode. Release 0.53 creates a new file at 0600. Every release keeps
+    the mode of a file that already exists, and the project allows >=0.50, so creating
+    the file first leaves no world-readable window on any of them.
     """
     from quantum_exercises.doctor import CREDENTIALS_PATH
 
@@ -700,7 +703,7 @@ def _prepare_credentials_file() -> bool:
 
 
 def _restrict_credentials_permissions() -> bool:
-    """Make the saved key owner-only; qiskit-ibm-runtime writes it with the umask."""
+    """Make the saved key owner-only, whatever mode qiskit-ibm-runtime gave it."""
     from quantum_exercises.doctor import CREDENTIALS_PATH
 
     try:

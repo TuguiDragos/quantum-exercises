@@ -1,33 +1,35 @@
 ## Hint 1
 
-Both circuits start the same way. From |0>, only one common gate gets you to an
-even superposition of |0> and |1>, and you already used it in exercise 03.
+Both circuits start the same way. First you need an even superposition of |0>
+and |1>, starting from |0>. The usual gate for that is the one you used in
+exercise 03.
 
-After that, each circuit needs one more gate that touches only the |1> amplitude.
+After that, each circuit needs one more gate that changes only the |1> amplitude.
 
 ## Hint 2
 
-Here is what the single-qubit phase gates do to the amplitude of |1>, leaving |0>
-untouched:
+Each of these single-qubit phase gates leaves the |0> amplitude alone. It multiplies
+the |1> amplitude by a fixed number:
 
-| Gate | Effect on the |1> amplitude |
-|---|---|
-| `z` | multiply by -1 |
-| `s` | multiply by i |
-| `t` | multiply by e^(i pi/4) |
+- `z` multiplies it by -1.
+- `s` multiplies it by i.
+- `t` multiplies it by e^(i pi/4).
 
 You want a factor of `i` for `qc_a`, and a factor of `-1` for `qc_b`.
 
-Check your work as you go:
+Check your work as you go. Add these lines at the bottom of `exercise.py`, then run
+`qx run 7`:
 
-```bash
-uv run python -c "
-from qiskit import QuantumCircuit
+```python
 from qiskit.quantum_info import Statevector
-qc = QuantumCircuit(1); qc.h(0); qc.s(0)
-print(Statevector(qc))
-"
+
+print(Statevector(qc_a))
+print(Statevector(qc_b))
 ```
+
+The runner shows what your file prints, in a panel titled "output from your program".
+Look at the amplitudes. The probabilities alone cannot tell the two targets apart,
+because both give 0 and 1 half the time.
 
 ## Hint 3
 
@@ -41,5 +43,5 @@ qc_b.h(0)
 qc_b.z(0)
 ```
 
-For `qc_b`, `qc_b.x(0)` followed by `qc_b.h(0)` also lands on the same state, and
-passes for the same reason.
+For `qc_b`, `qc_b.x(0)` followed by `qc_b.h(0)` lands on exactly the same state, so it
+passes too.

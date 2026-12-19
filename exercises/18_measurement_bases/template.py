@@ -27,7 +27,7 @@ def observable_at(theta):
 #       The hardware has one measurement and it reads Z, so rotate first: H
 #       swaps the X and Z axes. Then add the measurement.
 #
-#       Copy the circuit before you touch it. The runner hands you the same
-#       object more than once, so appending to it in place corrupts later checks.
+#       Copy the circuit before you touch it. The runner uses the original again
+#       after your function returns, so appending to it in place corrupts later checks.
 def to_x_basis(circuit):
     pass

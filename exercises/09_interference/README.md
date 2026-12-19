@@ -1,66 +1,76 @@
 # 09 - Interference: amplitudes that cancel
 
-Everything so far could be explained away by a sceptic. A qubit in superposition
-gives 0 half the time and 1 half the time, and so does a coin. Nothing you have
-measured yet rules out "it was secretly a random bit all along".
+So far, a sceptic could explain away everything you have seen. A qubit in
+superposition gives 0 half the time and 1 half the time. So does a coin. Nothing
+you have measured yet rules out a simpler story: the qubit was a random bit all
+along.
 
-This exercise ends that argument, and it is the most important one in the course.
+This exercise ends that argument, and its idea is the most important one in the
+course.
 
 ## The experiment
 
-Apply a Hadamard to |0>. You get a 50/50 state. Now apply a **second** Hadamard.
+Apply a Hadamard to |0>. You get a 50/50 state. Now apply a second Hadamard.
 
-If `h` really did randomise the qubit, then randomising something twice leaves it
-random, and you would still see 50/50. That is what a coin does.
+Suppose `h` really did randomise the qubit, the way a coin toss does. Randomising
+something twice leaves it random, so you would still see 50/50. That is what a
+coin does.
 
-Instead you get `0`, every single time. The randomness undoes itself.
+Instead you get `0` on every single shot. The second Hadamard undoes the first.
 
 ## Why
 
-Track the amplitudes rather than the probabilities:
+Track the amplitudes instead of the probabilities. Exercise 06 showed that you
+square the size of an amplitude to get a probability. Unlike a probability, an
+amplitude can be negative.
+
+The first Hadamard gives:
 
 ```
 |0>  --H-->  ( |0> + |1> ) / sqrt(2)
 ```
 
-Apply H again, to each part separately:
+The second Hadamard acts on each part separately:
 
 ```
 H|0>  =  ( |0> + |1> ) / sqrt(2)
 H|1>  =  ( |0> - |1> ) / sqrt(2)
 ```
 
-Add them up and divide by sqrt(2):
+Add those two results and divide by sqrt(2):
 
 ```
 |0> component:  (1/2) + (1/2)  =  1     amplitudes reinforce
 |1> component:  (1/2) - (1/2)  =  0     amplitudes cancel
 ```
 
-The `|1>` outcome does not become unlikely. It becomes **impossible**, because two
-routes to it arrive with opposite signs and annihilate.
+The chance of measuring `1` drops to exactly zero. Two routes lead to `|1>`.
+They arrive with opposite signs, and they cancel each other out.
 
-Probabilities can only ever add up. Amplitudes can subtract. That difference is
-the entire reason a quantum computer can do anything a classical one cannot, and
-you use it directly in exercise 10.
+Probabilities can only add. Amplitudes can also subtract. Quantum algorithms are
+built on that difference, and you use it directly in exercise 10.
 
 ## The lever
 
-Slip a `z` between the two Hadamards and you flip the sign of the `|1>` part
-midway. Now the cancellation lands on the other outcome: you get `1` every time,
-never `0`. One phase gate, applied when nothing was certain, and the certain
-answer flips completely.
+Put a `z` gate between the two Hadamards. A phase gate such as `z` changes only
+the `|1>` amplitude, and `z` flips its sign. Now the cancellation lands on the
+other outcome: you get `1` on every shot, and never `0`.
+
+One phase gate, applied while nothing was decided yet, flips a certain answer
+completely.
 
 ## Your task
 
-In `exercise.py`:
+Fill in three names in `exercise.py`:
 
-1. `qc_undo`: two Hadamards, so that the circuit does nothing at all.
-2. `qc_flip`: the same two, with one phase gate between them so it becomes a NOT.
-3. `coin_model_prediction`: if `h` really were "randomise the qubit", what
-   probability would you give the outcome `0` after two of them?
+1. `qc_undo`: two Hadamards on qubit 0, so that the circuit does nothing at all.
+2. `qc_flip`: the same two Hadamards with one phase gate between them, so that
+   the circuit becomes a NOT.
+3. `coin_model_prediction`: suppose `h` really meant "randomise the qubit". Give
+   the probability this model predicts for the outcome `0` after two Hadamards.
 
-The runner runs both circuits and shows you what actually comes out.
+The runner checks both circuits. Then it runs each one for 512 shots and shows you
+what comes out.
 
 ## Run it
 

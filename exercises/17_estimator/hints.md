@@ -8,23 +8,24 @@ observable_z = SparsePauliOp("Z")
 ```
 
 For `expectation`, look at the shape of the Sampler call you already know. The
-Estimator is the same shape, except each item in the list is a tuple of
-`(circuit, observable)` rather than a bare circuit.
+Estimator call has the same shape, except that each item in the list is a
+`(circuit, observable)` tuple instead of a bare circuit.
 
 ## Hint 2
 
-The Estimator call, spelled out:
+Here is the Estimator call in full:
 
 ```python
 result = StatevectorEstimator().run([(circuit, observable)]).result()
 ```
 
-`result[0]` picks your one pair, exactly as `result[0]` picked your one circuit
-with the Sampler. From there the value is `.data.evs`, not `.data.meas`: nothing
-was measured into a classical register, so there is no register to name.
+`result[0]` picks your one pair, the same way `result[0]` picked your one
+circuit with the Sampler. From there, the value is in `.data.evs`, not in
+`.data.meas`. Nothing was measured into a classical register, so there is no
+register name to use.
 
-For `z_from_counts`, write down what you are averaging. Each `"0"` shot
-contributes +1 and each `"1"` shot contributes -1, and you divide by the total.
+For `z_from_counts`, write down what you are averaging. Each `"0"` shot adds +1,
+each `"1"` shot adds -1, and you divide by the total number of shots.
 
 ## Hint 3
 
@@ -42,6 +43,7 @@ def z_from_counts(counts):
     return (counts.get("0", 0) - counts.get("1", 0)) / shots
 ```
 
-`counts.get("0", 0)` rather than `counts["0"]`: an outcome that never occurred is
-absent from the dict, not present with a zero, which is the trap exercise 02 set
-up for exactly this moment.
+Use `counts.get("0", 0)`, not `counts["0"]`. An outcome that never occurred is
+missing from the dict. It is not stored with a count of zero. Exercise 02 showed
+you the `KeyError` that a missing key raises, and exercise 15 showed you this
+exact case.

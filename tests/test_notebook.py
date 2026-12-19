@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 from pathlib import Path
 
@@ -84,3 +86,74 @@ def test_every_code_cell_runs(
             exec(compile(source, f"<{name} cell {index}>", "exec"), namespace)  # noqa: S102
         except Exception as exc:  # noqa: BLE001 - reported with the offending cell
             pytest.fail(f"{name} cell {index} failed: {type(exc).__name__}: {exc}\n\n{source}")
+
+
+@pytest.fixture(scope="module")
+def noise_lab_on_eagle(root: Path) -> dict:
+    """Lab 2 up to its GHZ table, on FakeSherbrooke swapped in as the lab describes.
+
+    Holds the device, what each code cell printed, and the circuits the GHZ cell
+    handed to a simulator.
+    """
+    from qiskit_aer import AerSimulator
+
+    path = root / NOTEBOOKS_DIR / "lab-2-noise.ipynb"
+    notebook = json.loads(path.read_text(encoding="utf-8"))
+    namespace: dict = {"__name__": "__notebook__"}
+    printed: list[str] = []
+    simulated: list = []
+    real_run = AerSimulator.run
+
+    def recording_run(self, circuits, *args, **kwargs):
+        simulated.append(circuits)
+        return real_run(self, circuits, *args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(AerSimulator, "run", recording_run)
+        for index, cell in enumerate(notebook["cells"]):
+            if cell["cell_type"] != "code":
+                continue
+            source = "".join(cell["source"]).replace("FakeManilaV2", "FakeSherbrooke")
+            if 'target["cx"]' in source:  # the table cell, edited as the lab says
+                source = source.replace("cx", "ecr")
+            simulated.clear()
+            shown = io.StringIO()
+            with contextlib.redirect_stdout(shown):
+                exec(compile(source, f"<{path.name} cell {index}>", "exec"), namespace)  # noqa: S102
+            printed.append(shown.getvalue())
+            if "def ghz(" in source:
+                break
+    return {"device": namespace["device"], "printed": printed, "simulated": list(simulated)}
+
+
+class TestTheNoiseLabOnAnotherDevice:
+    """Lab 2 ends by suggesting a newer device. What it shows must stay true on one.
+
+    The swap is made as the lab describes, on an Eagle device, whose two qubit gate
+    works in one direction only.
+    """
+
+    def test_the_first_cell_describes_the_device_in_use(self, noise_lab_on_eagle: dict) -> None:
+        first = noise_lab_on_eagle["printed"][0]
+        assert "fake_sherbrooke: 127 qubits, two qubit gate ecr" in first
+        assert "manila" not in first.lower()
+
+    def test_every_ghz_gate_runs_where_the_device_has_it(self, noise_lab_on_eagle: dict) -> None:
+        """NoiseModel.from_backend gives an error only to the gates the target lists,
+        each on its own qubits in its own direction. A gate anywhere else is noiseless.
+        """
+        from qiskit.circuit import Gate
+
+        device = noise_lab_on_eagle["device"]
+        checked = 0
+        for circuit in noise_lab_on_eagle["simulated"]:
+            for instruction in circuit.data:
+                gate = instruction.operation
+                if not isinstance(gate, Gate) or gate.num_qubits != 2:
+                    continue
+                qubits = tuple(circuit.find_bit(qubit).index for qubit in instruction.qubits)
+                assert device.target.instruction_supported(gate.name, qubits), (
+                    f"{gate.name} on {qubits} is not a gate the device has, so it runs noiseless"
+                )
+                checked += 1
+        assert checked, "the GHZ cell ran no two qubit gate at all"

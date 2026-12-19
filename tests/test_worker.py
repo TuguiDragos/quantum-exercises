@@ -266,3 +266,19 @@ class TestVerdictBounds:
         assert payload["outcome"] == "internal_error"
         assert len(payload["warnings"]) == 1
         assert "3" in payload["warnings"][0]
+
+
+def test_an_import_error_leaves_out_the_library_file(tmp_path: Path) -> None:
+    """The path of a site-packages file means nothing to a learner and crowds the panel."""
+    exc = ImportError(
+        "cannot import name 'Aer' from 'qiskit' (/somewhere/site-packages/qiskit/__init__.py)"
+    )
+    payload = worker_module._failure_payload(exc, tmp_path / "exercise.py", [], stage="import")
+    assert "site-packages" not in payload["detail"]
+    assert payload["detail"].endswith("cannot import name 'Aer' from 'qiskit'")
+
+
+def test_other_errors_are_reported_as_they_are(tmp_path: Path) -> None:
+    exc = ValueError("something (with brackets.py)")
+    payload = worker_module._failure_payload(exc, tmp_path / "exercise.py", [], stage="run")
+    assert payload["message"] == "ValueError: something (with brackets.py)"

@@ -396,7 +396,7 @@ def _drawing(bloch_vector, angles) -> str:
     side = _view(x, z)
     top = _view(x, y)
     lines = [
-        "The state h then t, seen twice. The * is your own three numbers.",
+        "The state h then t, seen twice. The stars mark your own three numbers.",
         "",
         f"  {'side on: Z up, X right':<{VIEW_WIDTH + 8}}{'from above: Y up, X right'}",
     ]

@@ -132,8 +132,8 @@ def _syntax(exc: BaseException) -> Translation | None:
         )
     return Translation(
         f"Python could not parse your file: there is a syntax error at {where}.",
-        f"The parser said: {exc.msg}. A missing closing bracket or colon on the line above "
-        "is the usual cause.",
+        f"The parser said: {exc.msg}. Look at that line and the one above it: a missing "
+        "bracket, colon or quote is the usual cause.",
     )
 
 

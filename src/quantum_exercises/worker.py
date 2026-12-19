@@ -21,6 +21,7 @@ import dataclasses  # noqa: E402
 import importlib.util  # noqa: E402
 import inspect  # noqa: E402
 import json  # noqa: E402
+import re  # noqa: E402
 import traceback  # noqa: E402
 import warnings  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -236,9 +237,21 @@ def run(exercise_dir: Path, target: Path) -> dict:
     }
 
 
+# An ImportError ends with the file of the module it searched, which tells a learner nothing.
+_SEARCHED_FILE = re.compile(r" \([^()]*\.py\)$")
+
+
+def _reported(exc: BaseException) -> str:
+    """The exception as Python reports it, without the path of a library file."""
+    text = str(exc)
+    if isinstance(exc, ImportError):
+        text = _SEARCHED_FILE.sub("", text)
+    return f"{type(exc).__name__}: {text}"
+
+
 def _failure_payload(exc: BaseException, target: Path, caught: list, *, stage: str) -> dict:
     translation = translate(exc)
-    raw = f"{type(exc).__name__}: {exc}"
+    raw = _reported(exc)
     if translation is not None:
         message, hint = translation.message, translation.hint
         detail = f"Python reported: {raw}"

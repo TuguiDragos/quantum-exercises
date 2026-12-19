@@ -38,7 +38,7 @@ def _announce(exercise: Exercise, root: Path) -> None:
 
 def _run_and_record(exercise: Exercise, root: Path) -> bool:
     """Check the exercise, show the result, and save progress when it passes."""
-    result = run_exercise(exercise, root=root)
+    result = run_exercise(exercise, root=root, local_reason="watch mode never sends a job")
     ui.render_run(exercise, result, root=root)
     if not result.passed:
         return False

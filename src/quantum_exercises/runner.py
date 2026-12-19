@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Literal
 
 from quantum_exercises import invocation
-from quantum_exercises.backends import OFFLINE_ENV
+from quantum_exercises.backends import LOCAL_REASON_ENV, OFFLINE_ENV
 from quantum_exercises.registry import Exercise
 
 Outcome = Literal["pass", "fail", "error", "internal_error", "timeout", "crash"]
@@ -85,7 +85,9 @@ class _BoundedReader(threading.Thread):
         return body
 
 
-def _child_env(exercise: Exercise, *, allow_hardware: bool) -> dict[str, str]:
+def _child_env(
+    exercise: Exercise, *, allow_hardware: bool, local_reason: str | None = None
+) -> dict[str, str]:
     env = {
         **os.environ,
         # Keeps the cwd off sys.path; worker.py also drops a PYTHONPATH entry for it.
@@ -99,9 +101,12 @@ def _child_env(exercise: Exercise, *, allow_hardware: bool) -> dict[str, str]:
         "NO_COLOR": "1",
         "PYTHONUTF8": "1",
     }
+    env.pop(LOCAL_REASON_ENV, None)
     if exercise.hardware and not allow_hardware:
         # No consent to use a QPU. An existing QX_OFFLINE is never cleared.
         env[OFFLINE_ENV] = "1"
+        if local_reason:
+            env[LOCAL_REASON_ENV] = local_reason
     return env
 
 
@@ -152,10 +157,12 @@ def run_exercise(
     target: Path | None = None,
     timeout: int | None = None,
     allow_hardware: bool = False,
+    local_reason: str | None = None,
 ) -> RunResult:
     """Run one exercise in a child process and return a structured verdict.
 
     ``allow_hardware`` defaults to False so no caller spends QPU quota by accident.
+    ``local_reason`` says why a hardware exercise stays local, for its result panel.
     """
     target = target or exercise.exercise_file
     if not target.is_file():
@@ -189,7 +196,7 @@ def run_exercise(
             stdin=subprocess.DEVNULL,  # exercise code must not eat what the user types
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            env=_child_env(exercise, allow_hardware=allow_hardware),
+            env=_child_env(exercise, allow_hardware=allow_hardware, local_reason=local_reason),
             **_spawn_kwargs(),
         )
 

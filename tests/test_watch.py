@@ -82,6 +82,7 @@ class TestHardware:
         # Both, because watch leans on the default; the first alone passes via its fallback.
         assert recorded.get("allow_hardware", False) is False
         assert inspect.signature(run_exercise).parameters["allow_hardware"].default is False
+        assert recorded["local_reason"] == "watch mode never sends a job"
 
     def test_the_hardware_exercise_says_why_it_stays_on_a_simulator(
         self, sandbox: Path, capsys: pytest.CaptureFixture

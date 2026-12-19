@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from quantum_exercises import runner
-from quantum_exercises.backends import OFFLINE_ENV
+from quantum_exercises.backends import LOCAL_REASON_ENV, OFFLINE_ENV
 from quantum_exercises.registry import Exercise, load_exercise
 from quantum_exercises.runner import MAX_CAPTURED_BYTES, ran_on, run_exercise
 
@@ -377,6 +377,22 @@ class TestHardwareIsFencedOff:
         monkeypatch.setenv(OFFLINE_ENV, "1")
         env = runner._child_env(self._hardware(synthetic), allow_hardware=True)
         assert env[OFFLINE_ENV] == "1"
+
+    def test_a_run_kept_local_carries_its_reason(
+        self, synthetic: Exercise, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv(OFFLINE_ENV, raising=False)
+        env = runner._child_env(
+            self._hardware(synthetic), allow_hardware=False, local_reason="no account"
+        )
+        assert env[LOCAL_REASON_ENV] == "no account"
+
+    def test_a_reason_from_outside_never_reaches_the_child(
+        self, synthetic: Exercise, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(LOCAL_REASON_ENV, "left over from somewhere")
+        env = runner._child_env(self._hardware(synthetic), allow_hardware=True)
+        assert LOCAL_REASON_ENV not in env
 
     def test_a_simulator_exercise_is_left_exactly_as_it_was(
         self, synthetic: Exercise, monkeypatch: pytest.MonkeyPatch

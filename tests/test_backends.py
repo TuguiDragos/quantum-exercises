@@ -143,6 +143,14 @@ class TestBackendSelection:
         assert selection.kind in ("noisy_simulator", "simulator")
         assert backends.OFFLINE_ENV in selection.reason
 
+    def test_a_run_kept_local_by_qx_says_why(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv(backends.OFFLINE_ENV, "1")
+        monkeypatch.setenv(backends.LOCAL_REASON_ENV, "no IBM Quantum account is saved")
+
+        selection = backends.get_backend()
+        assert "no IBM Quantum account is saved" in selection.reason
+        assert backends.OFFLINE_ENV not in selection.reason, "the reader never set it"
+
     def test_no_account_falls_back_to_a_noisy_simulator(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -159,6 +167,42 @@ class TestBackendSelection:
         assert "AccountNotFoundError" in selection.reason
         assert "no account here" in selection.reason, "the message is the actionable half"
         assert not selection.is_hardware
+
+
+class TestAccountFound:
+    """Read locally, so no account means no question and no network call."""
+
+    @staticmethod
+    def _get(monkeypatch: pytest.MonkeyPatch, behaviour) -> None:
+        from qiskit_ibm_runtime.accounts import AccountManager
+
+        monkeypatch.setattr(AccountManager, "get", behaviour)
+
+    def test_no_account_is_found(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from qiskit_ibm_runtime.accounts import AccountNotFoundError
+
+        def missing(*args, **kwargs):
+            raise AccountNotFoundError("no account here")
+
+        self._get(monkeypatch, missing)
+        assert backends.account_found() is False
+
+    def test_a_saved_account_is_found(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._get(monkeypatch, lambda *args, **kwargs: object())
+        assert backends.account_found() is True
+
+    def test_a_broken_account_still_counts_as_one(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def broken(*args, **kwargs):
+            raise ValueError("unreadable account file")
+
+        self._get(monkeypatch, broken)
+        assert backends.account_found() is True
+
+    def test_without_the_runtime_client_there_is_no_account(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setitem(__import__("sys").modules, "qiskit_ibm_runtime.accounts", None)
+        assert backends.account_found() is False
 
 
 class TestQueuePeek:

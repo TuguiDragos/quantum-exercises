@@ -126,6 +126,7 @@ class TestHardwareConfirmation:
         # conftest sets QX_OFFLINE, which answers before the queue peek runs.
         monkeypatch.delenv(OFFLINE_ENV, raising=False)
         monkeypatch.setattr("quantum_exercises.backends.queue_peek", lambda **k: queue)
+        monkeypatch.setattr("quantum_exercises.backends.account_found", lambda: True)
         # The seam rather than sys.stdin: CliRunner swaps the stream during an invoke.
         monkeypatch.setattr(cli, "_interactive", lambda: True)
 
@@ -145,6 +146,7 @@ class TestHardwareConfirmation:
     ) -> None:
         asked = []
         monkeypatch.delenv(OFFLINE_ENV, raising=False)
+        monkeypatch.setattr("quantum_exercises.backends.account_found", lambda: True)
         monkeypatch.setattr(cli.typer, "confirm", lambda *a, **k: asked.append(True))
         monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False, raising=False)
 
@@ -152,9 +154,33 @@ class TestHardwareConfirmation:
 
         assert decision.allowed is False
         assert decision.window is None
+        assert decision.reason == "there was no terminal to answer in"
         assert asked == []
         # One word: "local simulator" can wrap across lines in a narrow pane.
         assert "simulator" in capsys.readouterr().out, "silence would look like a QPU run"
+
+    def test_no_account_asks_nobody_and_says_so(self, sandbox: Path, monkeypatch, capsys) -> None:
+        asked, peeked = [], []
+        monkeypatch.delenv(OFFLINE_ENV, raising=False)
+        monkeypatch.setattr("quantum_exercises.backends.account_found", lambda: False)
+        monkeypatch.setattr("quantum_exercises.backends.queue_peek", lambda **k: peeked.append(1))
+        monkeypatch.setattr(cli, "_interactive", lambda: True)
+        monkeypatch.setattr(cli.typer, "confirm", lambda *a, **k: asked.append(True))
+
+        decision = cli._confirm_hardware(_hardware_exercise(sandbox))
+
+        assert decision == cli._HardwareDecision(
+            allowed=False, reason="no IBM Quantum account is saved"
+        )
+        assert asked == [] and peeked == [], "with no account there is nothing to ask IBM"
+        said = " ".join(capsys.readouterr().out.split())
+        assert "No IBM Quantum account is saved" in said
+
+    def test_no_answer_from_ibm_stays_local_and_says_why(self, sandbox: Path, monkeypatch) -> None:
+        self._peek(monkeypatch, None)
+        decision = cli._confirm_hardware(_hardware_exercise(sandbox))
+        assert decision.allowed is False
+        assert decision.reason == "no QPU answered when asked"
 
     def test_stdin_that_cannot_answer_at_all_is_not_a_terminal(self, monkeypatch) -> None:
         """A closed or absent stdin raises on isatty rather than returning False."""

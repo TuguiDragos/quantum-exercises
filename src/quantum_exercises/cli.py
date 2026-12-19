@@ -764,7 +764,12 @@ def run(
 
     target = exercise.solution_file if solution else exercise.exercise_file
     result = run_exercise(
-        exercise, root=root, target=target, timeout=timeout, allow_hardware=decision.allowed
+        exercise,
+        root=root,
+        target=target,
+        timeout=timeout,
+        allow_hardware=decision.allowed,
+        local_reason=decision.reason,
     )
     ui.render_run(exercise, result, root=root)
 
@@ -799,10 +804,11 @@ COMPUTERS_URL = "https://quantum.cloud.ibm.com/computers"
 
 @dataclass(frozen=True)
 class _HardwareDecision:
-    """Whether a run may reach a QPU, and the longer time limit a yes grants."""
+    """Whether a run may reach a QPU, the longer time limit a yes grants, and why not."""
 
     allowed: bool
     window: int | None = None
+    reason: str | None = None
 
 
 def _interactive() -> bool:
@@ -818,17 +824,24 @@ def _confirm_hardware(exercise: Exercise) -> _HardwareDecision:
     if not exercise.hardware:
         return _HardwareDecision(allowed=True)
 
-    from quantum_exercises.backends import offline, queue_peek
+    from quantum_exercises.backends import account_found, offline, queue_peek
 
     if offline():
         return _HardwareDecision(allowed=False)
+
+    if not account_found():
+        ui.info(
+            "No IBM Quantum account is saved, so this runs on a local simulator. "
+            f"`{invocation()} doctor --save-account` adds one."
+        )
+        return _HardwareDecision(allowed=False, reason="no IBM Quantum account is saved")
 
     if not _interactive():
         ui.info(
             "No terminal here to answer in, so this runs on a local simulator. "
             f"Run `{invocation()} run {exercise.number}` from a terminal to use a real QPU."
         )
-        return _HardwareDecision(allowed=False)
+        return _HardwareDecision(allowed=False, reason="there was no terminal to answer in")
 
     ui.info("Asking IBM which QPU is free. This sends no job.")
     queue = queue_peek()
@@ -838,7 +851,7 @@ def _confirm_hardware(exercise: Exercise) -> _HardwareDecision:
             "No QPU answered, so this runs on a local simulator. "
             f"`{invocation()} doctor --online` reports whether IBM can be reached at all."
         )
-        return _HardwareDecision(allowed=False)
+        return _HardwareDecision(allowed=False, reason="no QPU answered when asked")
 
     ui.console.print()
     ui.console.print(

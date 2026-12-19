@@ -17,6 +17,8 @@ Kind = Literal["hardware", "noisy_simulator", "simulator"]
 
 # Set to any non-empty value to keep every exercise off real hardware. CI sets it.
 OFFLINE_ENV = "QX_OFFLINE"
+# Set by the runner next to QX_OFFLINE, so the result says why the run stayed local.
+LOCAL_REASON_ENV = "QX_LOCAL_REASON"
 
 # A 5-qubit Falcon snapshot: small, always present in qiskit-ibm-runtime, and
 # realistic enough that a Bell state shows visible 01/10 leakage.
@@ -45,6 +47,21 @@ class Selection:
 
 def offline() -> bool:
     return bool(os.environ.get(OFFLINE_ENV))
+
+
+def account_found() -> bool:
+    """Whether qiskit-ibm-runtime has an account to use, read locally with no network call."""
+    try:
+        from qiskit_ibm_runtime.accounts import AccountManager, AccountNotFoundError
+    except ImportError:
+        return False
+    try:
+        AccountManager.get()
+    except AccountNotFoundError:
+        return False
+    except Exception:  # noqa: BLE001 - a broken account is still one; the peek reports it
+        return True
+    return True
 
 
 @contextlib.contextmanager
@@ -102,7 +119,8 @@ def get_backend(*, min_num_qubits: int = 2, prefer_hardware: bool = True) -> Sel
         return Selection(AerSimulator(), "simulator", "aer", "hardware was not requested")
 
     if offline():
-        return _noisy_simulator(f"{OFFLINE_ENV} is set, so no network call was made")
+        reason = os.environ.get(LOCAL_REASON_ENV)
+        return _noisy_simulator(reason or f"{OFFLINE_ENV} is set, so no network call was made")
 
     try:
         from qiskit_ibm_runtime import QiskitRuntimeService
@@ -220,10 +238,12 @@ def noise_model(selection: Selection):
 
 __all__ = [
     "FAKE_BACKEND",
+    "LOCAL_REASON_ENV",
     "OFFLINE_ENV",
     "Kind",
     "Queue",
     "Selection",
+    "account_found",
     "get_backend",
     "noise_model",
     "offline",

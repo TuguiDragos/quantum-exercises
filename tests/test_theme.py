@@ -338,3 +338,19 @@ class TestHelpPanelTitles:
         from quantum_exercises.cli import _SquarePanel
 
         assert _SquarePanel("body").title is None
+
+
+class TestPanelTitlesReadOnAQuietBorder:
+    """A quiet border keeps its faint color, but the title on it has to stay readable."""
+
+    def test_not_yet_is_drawn_in_the_heading_style(
+        self, captured: Console, exercises: list, root: Path
+    ) -> None:
+        result = RunResult(outcome="fail", message="something went wrong", stdout="printed")
+        ui.render_run(exercises[0], result, root=root)
+        emitted = _emitted(captured).decode("utf-8")
+        accent = ";".join(str(int(theme.ACCENT[i : i + 2], 16)) for i in (1, 3, 5))
+        for title in ("NOT YET", "output from your program"):
+            before = emitted[: emitted.index(title)]
+            last = re.findall(r"\x1b\[([\d;]*)m", before)[-1]
+            assert f"38;2;{accent}" in last, f"{title!r} is drawn as {last!r}"

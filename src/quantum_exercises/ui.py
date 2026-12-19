@@ -225,7 +225,7 @@ def render_run(exercise: Exercise, result: RunResult, *, root: Path) -> None:
         console.print(
             Panel(
                 Text(_safe(result.stdout.rstrip()), style=theme.BODY),
-                title="output from your program",
+                title=Text("output from your program", style=theme.HEADING),
                 **panel(border=theme.BORDER_QUIET),
             )
         )
@@ -274,7 +274,8 @@ def _render_failure(exercise: Exercise, result: RunResult, *, root: Path) -> Non
     console.print(
         Panel(
             Group(*parts),
-            title=heading,
+            # A title of its own: the quiet border color is too faint to read.
+            title=Text(heading, style=theme.HEADING),
             **panel(
                 border=theme.BORDER if result.outcome == "fail" else theme.BORDER_ACTIVE,
                 heavy=result.outcome != "fail",
@@ -286,7 +287,7 @@ def _render_failure(exercise: Exercise, result: RunResult, *, root: Path) -> Non
         console.print(
             Panel(
                 Text(_safe(result.stderr.rstrip()), style=theme.BODY),
-                title="stderr",
+                title=Text("stderr", style=theme.HEADING),
                 **panel(border=theme.BORDER_QUIET),
             )
         )

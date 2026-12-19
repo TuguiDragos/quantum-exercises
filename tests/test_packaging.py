@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import sys
@@ -410,8 +411,12 @@ class TestReadmeBadges:
             assert " " not in url, f"{label} badge URL contains a raw space"
 
 
-# A key-shaped string: 44 generic characters, the shape IBM actually issues.
-SAMPLE_KEY = "b3Kq9ZmX7pLwR2tYvN8cJ4hG6sD1fA5eQ0uIAAAAAAAA"
+# A key-shaped string: 44 generic characters, the shape IBM actually issues. It
+# holds none of the stopwords of the generic rule in gitleaks 8.30.1. A stopword
+# such as aaaaaa makes that rule skip a key, which would make the comparison of
+# the two rules unfair. Being fair, the key trips that rule on this very line, so
+# the line carries the marker that tells gitleaks this one is known.
+SAMPLE_KEY = "5XuXDjgcXJ0LEZYpCCfwh6OTNLMDWjaBatmDirI747nH"  # gitleaks:allow
 
 
 @pytest.fixture(scope="module")
@@ -447,6 +452,16 @@ class TestSecretScanning:
         notebook = json.dumps({"cells": [{"cell_type": "code", "source": [source]}]})
         assert '\\"' in notebook, "fixture is wrong: the quotes should be escaped"
         assert _caught(secret_rule, notebook)
+
+    def test_the_sample_looks_like_a_real_key(self) -> None:
+        """Runs such as aaaaaa or 000000 are gitleaks stopwords, and no real key has
+        one. Low entropy is the other reason the generic rule skips a value.
+        """
+        assert re.fullmatch(r"[A-Za-z0-9_\-]{44}", SAMPLE_KEY)
+        assert not re.search(r"(.)\1\1", SAMPLE_KEY), "a run of one character"
+        counts = [SAMPLE_KEY.count(char) / len(SAMPLE_KEY) for char in set(SAMPLE_KEY)]
+        entropy = -sum(share * math.log2(share) for share in counts)
+        assert entropy > 3.5, "the generic rule of gitleaks skips values at or below 3.5 bits"
 
     @pytest.mark.parametrize("placeholder", ["x" * 44, "a" * 44, "<your-api-key-goes-right-here>"])
     def test_documentation_placeholders_do_not_trip_it(

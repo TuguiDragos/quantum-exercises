@@ -17,8 +17,8 @@ updates:
     commit-message:
       prefix: "ci"
 
-  # Expect these to fail until the README badges and CONTRIBUTING table are
-  # updated to the new versions; the failing tests list what to change.
+  # These pull requests fail until you update the README badges and the CONTRIBUTING
+  # table to the new versions. The failing tests list what to change.
   - package-ecosystem: "uv"
     directory: "/"
     schedule:

@@ -30,7 +30,7 @@ class TestCredentials:
     def test_absent_account_is_a_warning_not_a_failure(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """No account must never block anyone: the course works without one."""
+        """The course works without an account, so a missing one must never block anyone."""
         monkeypatch.setattr(doctor, "CREDENTIALS_PATH", tmp_path / "missing.json")
         check = doctor.check_credentials()
         assert check.status == "warn"
@@ -59,7 +59,6 @@ class TestCredentials:
         check = doctor.check_credentials()
         assert check.status == "ok"
         assert "ibm_quantum_platform" in check.detail
-        # Diagnosis must never echo the key.
         assert secret not in check.detail
         assert secret not in (check.fix or "")
 
@@ -83,7 +82,7 @@ class TestCredentials:
     def test_retired_channel_is_a_failure(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Accounts saved on ibm_quantum stopped working when Classic was retired."""
+        """Accounts saved on ibm_quantum stopped working when IBM retired Classic."""
         path = tmp_path / "qiskit-ibm.json"
         path.write_text(
             json.dumps({"default": {"channel": "ibm_quantum", "token": "x" * 44}}),
@@ -136,8 +135,7 @@ class TestCredentials:
     def test_the_empty_file_qiskit_writes_means_no_account(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """QiskitRuntimeService() writes `{}` when it finds no account, so
-        `qx doctor --online` without one must not leave doctor failing after it."""
+        """`qx doctor --online` without an account makes QiskitRuntimeService write `{}`."""
         path = tmp_path / "qiskit-ibm.json"
         path.write_text("{}", encoding="utf-8")
         monkeypatch.setattr(doctor, "CREDENTIALS_PATH", path)
@@ -262,9 +260,9 @@ class TestOnlineNoise:
         assert stream.getvalue() == "", f"the client printed: {stream.getvalue()!r}"
 
     def test_it_silences_the_handler_the_client_attaches_to_itself(self, monkeypatch) -> None:
-        """The library's real setup: its own StreamHandler, with propagate already False.
+        """Mimic the real client: its own StreamHandler, with propagate already False.
 
-        Cutting propagation and adding a second handler leaves the first one printing.
+        Cutting propagation and adding a second handler would leave this one printing.
         """
         import io
 
@@ -441,13 +439,11 @@ def test_check_online_without_the_runtime_package(monkeypatch) -> None:
 
 
 class TestAccountRowWording:
-    """The row has to name a command someone can actually type."""
-
     def test_it_names_the_whole_command_not_the_bare_flag(self, monkeypatch, tmp_path) -> None:
         """`--online` alone reads as an option of qx itself."""
         creds = tmp_path / "qiskit-ibm.json"
         creds.write_text('{"default": {"channel": "ibm_quantum_platform"}}', encoding="utf-8")
-        creds.chmod(0o600)  # a loose mode is reported first and would hide the wording
+        creds.chmod(0o600)  # doctor reports a loose mode first, which would hide the wording
         monkeypatch.setattr(doctor, "CREDENTIALS_PATH", creds)
 
         detail = doctor.check_credentials().detail
@@ -457,7 +453,7 @@ class TestAccountRowWording:
     def test_the_pointer_is_dropped_once_online_has_run(self, monkeypatch, tmp_path) -> None:
         creds = tmp_path / "qiskit-ibm.json"
         creds.write_text('{"default": {"channel": "ibm_quantum_platform"}}', encoding="utf-8")
-        creds.chmod(0o600)  # a loose mode is reported first and would hide the wording
+        creds.chmod(0o600)  # doctor reports a loose mode first, which would hide the wording
         monkeypatch.setattr(doctor, "CREDENTIALS_PATH", creds)
 
         detail = doctor.check_credentials(tested_online=True).detail
@@ -467,7 +463,7 @@ class TestAccountRowWording:
     def test_run_checks_passes_the_flag_through(self, monkeypatch, tmp_path) -> None:
         creds = tmp_path / "qiskit-ibm.json"
         creds.write_text('{"default": {"channel": "ibm_quantum_platform"}}', encoding="utf-8")
-        creds.chmod(0o600)  # a loose mode is reported first and would hide the wording
+        creds.chmod(0o600)  # doctor reports a loose mode first, which would hide the wording
         monkeypatch.setattr(doctor, "CREDENTIALS_PATH", creds)
         module = ModuleType("qiskit_ibm_runtime")
         module.QiskitRuntimeService = lambda *a, **k: SimpleNamespace(

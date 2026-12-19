@@ -1,4 +1,4 @@
-"""The CLI branches no existing test reaches: refusals, failures, and --save-account."""
+"""CLI branches off the main path: refusals, failures, and --save-account."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ runner = CliRunner()
 def sandbox(tmp_path: Path, root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     shutil.copytree(root / "exercises", tmp_path / "exercises")
     monkeypatch.setenv("QX_ROOT", str(tmp_path))
-    # Isolated from the real saved account, which `qx doctor` reads.
+    # `qx doctor` reads the saved account, so point it at a file that does not exist.
     monkeypatch.setattr(doctor_module, "CREDENTIALS_PATH", tmp_path / "no-account.json")
     return tmp_path
 
@@ -121,18 +121,15 @@ class TestHintGuards:
 
 
 class TestHardwareConfirmation:
-    """Whether a run may reach a QPU, and the longer time limit a confirmed one needs."""
-
     @staticmethod
     def _peek(monkeypatch, queue) -> None:
-        # conftest sets QX_OFFLINE, which would answer before the queue is consulted.
+        # conftest sets QX_OFFLINE, which answers before the queue peek runs.
         monkeypatch.delenv(OFFLINE_ENV, raising=False)
         monkeypatch.setattr("quantum_exercises.backends.queue_peek", lambda **k: queue)
         # The seam rather than sys.stdin: CliRunner swaps the stream during an invoke.
         monkeypatch.setattr(cli, "_interactive", lambda: True)
 
     def test_a_simulator_exercise_is_never_interrupted(self, sandbox: Path, monkeypatch) -> None:
-        """Only the hardware exercise has anything to ask about."""
         asked = []
         monkeypatch.setattr(cli.typer, "confirm", lambda *a, **k: asked.append(True))
         monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True, raising=False)
@@ -140,7 +137,6 @@ class TestHardwareConfirmation:
         assert asked == []
 
     def test_a_simulator_exercise_is_always_allowed(self, sandbox: Path) -> None:
-        """Nothing is fenced off for an exercise that cannot reach IBM anyway."""
         simulator = next(e for e in _all_exercises(sandbox) if not e.hardware)
         assert cli._confirm_hardware(simulator) == cli._HardwareDecision(allowed=True, window=None)
 
@@ -225,7 +221,6 @@ class TestHardwareConfirmation:
     def test_a_queue_that_cannot_be_read_fails_closed(
         self, sandbox: Path, monkeypatch, capsys
     ) -> None:
-        """queue_peek answers None on any failure, which must not read as consent."""
         asked = []
         self._peek(monkeypatch, None)
         monkeypatch.setattr(cli.typer, "confirm", lambda *a, **k: asked.append(True))
@@ -300,7 +295,7 @@ class TestHardwareWiring:
         monkeypatch.setattr(cli.typer, "confirm", lambda *a, **k: True)
 
         result = _invoke("run", "14", "--timeout", "30")
-        # Whitespace collapsed, so a line break cannot split the number from its unit.
+        # Collapse whitespace, so a line break cannot split the number from its unit.
         said = " ".join(result.stdout.split())
 
         assert "30 seconds" in said
@@ -361,8 +356,6 @@ def _hardware_exercise(sandbox: Path):
 
 
 class TestDamagedProgressFile:
-    """A damaged progress file starts fresh, and says so."""
-
     def test_every_command_says_the_file_could_not_be_read(self, sandbox: Path) -> None:
         (sandbox / ".qx-state.json").write_text("{ not json at all", encoding="utf-8")
         for command in (["list"], ["next"], ["hint", "1"]):
@@ -381,7 +374,7 @@ class TestDamagedProgressFile:
 
 
 class TestOptionHelp:
-    """A flag's surprising effects belong in its help."""
+    """Surprising effects of a flag belong in its help."""
 
     @staticmethod
     def _help(*args: str) -> str:
@@ -442,7 +435,7 @@ class TestSolutionAndResetRefusals:
         assert "still" in result.stdout and "recorded as complete" in result.stdout
 
     def test_answering_yes_at_the_prompt_restores_the_file(self, sandbox: Path) -> None:
-        """--yes has its own tests. This is the reader typing it."""
+        """--yes has its own tests; this one types y at the prompt."""
         target = sandbox / "exercises" / "01_environment" / "exercise.py"
         template = (sandbox / "exercises" / "01_environment" / "template.py").read_text(
             encoding="utf-8"
@@ -487,7 +480,7 @@ class TestDoctorBranches:
 
 
 class TestDoctorOnlineFlag:
-    """`--online` decides whether IBM is contacted, so cli.py must pass it through."""
+    """`--online` decides whether qx contacts IBM, so cli.py must pass it through."""
 
     @staticmethod
     def _fake_service(monkeypatch) -> None:
@@ -519,7 +512,7 @@ class TestDoctorOnlineFlag:
     def test_the_account_row_stops_pointing_at_the_command_just_run(
         self, sandbox: Path, monkeypatch, tmp_path: Path
     ) -> None:
-        """Printed directly above the answer, that pointer sends the reader in a circle."""
+        """With --online, a pointer to `doctor --online` would send the reader in a circle."""
         self._fake_service(monkeypatch)
         account = tmp_path / "qiskit-ibm.json"
         account.write_text(
@@ -664,11 +657,7 @@ class TestSaveAccount:
         assert calls == []
 
     def test_the_fallback_python_uses_is_stopped_before_its_prompt(self, monkeypatch) -> None:
-        """Python's own fallback warns, then prompts and reads with echo on.
-
-        A prompt that says the input is hidden must not show there, and nothing may
-        be read: by the time qx saw the key, it would already be on screen.
-        """
+        """fallback_getpass warns, then echoes what it reads, so qx must stop before it prompts."""
         import getpass as getpass_module
 
         calls = []
@@ -736,7 +725,6 @@ def test_prepare_credentials_file_creates_it_owner_only(tmp_path: Path, monkeypa
 def test_tightening_permissions_on_a_file_that_is_not_there_is_not_a_failure(
     tmp_path: Path, monkeypatch
 ) -> None:
-    """Nothing to tighten is not a failure, so no warning about a loose key."""
     monkeypatch.setattr(doctor_module, "CREDENTIALS_PATH", tmp_path / "gone" / "qiskit-ibm.json")
     assert cli._restrict_credentials_permissions() is True
 
@@ -859,7 +847,7 @@ class TestTyperChrome:
         assert ui.console.color_system == rich_utils.COLOR_SYSTEM
 
     def test_the_trap_that_makes_the_guard_above_necessary(self) -> None:
-        """Reproduces rich's Style caching. If this fails, the guard can be relaxed."""
+        """Reproduce the Style caching of rich. If this fails, the guard above can go."""
         from rich.color import ColorSystem
         from rich.style import Style
 

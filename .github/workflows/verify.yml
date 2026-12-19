@@ -1,15 +1,14 @@
 name: verify
 
-# Does the curriculum still work against today's Qiskit? "latest" ignores
-# uv.lock on purpose. The larger locked OS matrix runs only on the 1st.
+# Checks the course against the newest Qiskit, and against uv.lock on every OS.
 #
-# Two cron entries rather than "1,15": github.event.schedule reports the cron
-# string, so the jobs need distinct strings to tell the days apart.
+# Two cron entries, not "1,15": github.event.schedule holds the cron string, and the
+# jobs need two different strings to tell the days apart.
 
 on:
   schedule:
-    - cron: "23 6 1 * *" # the 1st: everything, including the full OS matrix
-    - cron: "23 6 15 * *" # the 15th: the fresh resolution and the next-major probe
+    - cron: "23 6 1 * *" # the 1st: every job
+    - cron: "23 6 15 * *" # the 15th: latest and preview only
   workflow_dispatch:
 
 permissions: {}
@@ -17,9 +16,8 @@ permissions: {}
 env:
   QX_OFFLINE: "1"
 
-  # Tests that only hold for the locked versions (badges, version table, lock
-  # counts). By node id, so renaming one of them silently stops deselecting it.
-  # Passed via PYTEST_ADDOPTS so pytest splits it, not the shell.
+  # Tests that hold only for the locked versions. Listed by node id, so renaming one
+  # silently stops deselecting it. PYTEST_ADDOPTS makes pytest split it, not the shell.
   UNPINNED_DESELECT: >-
     --deselect tests/test_packaging.py::TestReadmeBadges::test_version_badges_match_the_installed_version
     --deselect tests/test_packaging.py::TestDependencyInventory::test_documented_versions_are_the_installed_ones
@@ -74,7 +72,6 @@ jobs:
       - name: Take a learner through it, with no repository in sight
         run: bash .github/scripts/wheel-smoke.sh "$HOME/wheel-env" "$HOME/elsewhere"
 
-  # Early warning: newest versions the dependency ranges allow.
   latest:
     runs-on: ubuntu-latest
     permissions:
@@ -90,8 +87,7 @@ jobs:
       - run: uv run pytest -q
         env:
           PYTEST_ADDOPTS: ${{ env.UNPINNED_DESELECT }}
-      # Runs even after a failure, and tolerates qiskit not importing.
-      # --no-sync reports the environment pytest ran against, without re-resolving.
+      # --no-sync reports the environment pytest ran in, without resolving it again.
       - name: Record what was tested
         if: always()
         run: |
@@ -106,8 +102,7 @@ jobs:
               >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  # Installs the next major over the <3 ceiling, which `latest` never resolves.
-  # continue-on-error: the badge reports on the shipped ranges only.
+  # continue-on-error: the verify badge reports on the shipped ranges only.
   preview:
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -120,8 +115,8 @@ jobs:
           enable-cache: true
           python-version: "3.13"
       - run: uv sync --locked --all-extras --dev
-      # An unreachable index must fail, not pass as "no release yet". "unsatisfiable"
-      # is uv's wording (checked on uv 0.11.26); if it changes, this fails loudly.
+      # An unreachable index must fail, not pass as "no release yet". uv says
+      # "unsatisfiable" (checked on 0.11.26); if that changes, this fails loudly.
       - name: Install the next major over the ceiling, if one exists yet
         id: major
         run: |

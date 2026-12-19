@@ -1,8 +1,7 @@
-"""Child process that imports a learner's file and runs its check.
+"""Run the check in a child process, so a crash, exit or endless loop never takes qx down.
 
-Isolates crashes, exits and endless loops, and returns the verdict through a file
-so nothing the learner prints can corrupt it. This is not a sandbox: the worker
-inherits the environment, filesystem and network.
+The verdict goes back through a file that nothing the learner prints can corrupt.
+This is not a sandbox: the worker inherits the environment, filesystem and network.
 """
 
 from __future__ import annotations
@@ -10,9 +9,8 @@ from __future__ import annotations
 import os
 import sys
 
-# Drop the cwd from sys.path before any other import, so a stray qiskit.py or
-# json.py cannot shadow the real module (PYTHONSAFEPATH leaves PYTHONPATH alone).
-# Compared by real path, since a PYTHONPATH entry may reach it via a symlink.
+# Drop the cwd from sys.path first, so a stray json.py or qiskit.py cannot shadow the real one.
+# PYTHONSAFEPATH leaves PYTHONPATH alone, and realpath catches a symlinked entry.
 _CWD = os.path.realpath(os.getcwd())
 sys.path[:] = [
     entry for entry in sys.path if entry not in ("", ".") and os.path.realpath(entry) != _CWD
@@ -34,7 +32,7 @@ from quantum_exercises.errors import UNTRANSLATED_HINT, translate  # noqa: E402
 
 EXIT_OK = 0
 
-# Bounds on the verdict file, like the parent's bounds on stdout and stderr.
+# Bounds on the verdict file, like those the parent puts on stdout and stderr.
 MAX_FIELD_CHARS = 8000
 
 MAX_ARTIFACT_CHARS = 64 * 1024
@@ -105,7 +103,7 @@ def _bounded(payload: dict) -> dict:
 
 
 class AuthoringError(Exception):
-    """The exercise's own check.py is wrong, which is never the learner's fault."""
+    """A broken check.py: the exercise is at fault, never the learner."""
 
 
 def _load_module(path: Path, name: str) -> ModuleType:
@@ -120,7 +118,7 @@ def _load_module(path: Path, name: str) -> ModuleType:
 
 
 def _user_line(exc: BaseException, target: Path) -> int | None:
-    """Find the last line inside the learner's own file, skipping library frames."""
+    """Find the last line inside the file under test, skipping library frames."""
     wanted = Path(target).resolve(strict=False).as_posix()
     line: int | None = None
     for frame in traceback.extract_tb(exc.__traceback__):

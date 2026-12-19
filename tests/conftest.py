@@ -1,4 +1,4 @@
-"""Shared fixtures. QX_OFFLINE is set for every test so no real IBM job is submitted."""
+"""Shared fixtures. Every test runs with QX_OFFLINE set, so none submits a real IBM job."""
 
 from __future__ import annotations
 
@@ -25,8 +25,7 @@ def force_offline() -> None:
 def fixed_console_width(monkeypatch: pytest.MonkeyPatch) -> None:
     """Render at a fixed 80 columns, whatever terminal runs the suite.
 
-    A fresh console, because rich caches its width on first render. It has no file
-    of its own, so it still follows the stdout a CliRunner installs.
+    A fresh one, since rich caches its width, and with no file, so CliRunner can capture it.
     """
     monkeypatch.setattr(
         ui, "console", Console(width=80, highlight=False, theme=Theme(theme.RICH_OVERRIDES))

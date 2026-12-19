@@ -1,7 +1,6 @@
-"""Environment diagnosis. Every step of Act Zero has a check here.
+"""Diagnose the environment, with a check for every step of Act Zero.
 
-Nothing in this module reaches the network unless explicitly asked to, and it
-never prints a token.
+Nothing here reaches the network unless asked to, and nothing prints a token.
 """
 
 from __future__ import annotations
@@ -113,7 +112,7 @@ def check_smoke() -> Check:
 
 
 def check_visualization() -> Check:
-    """qiskit[visualization] is a separate extra; without it draw('mpl') fails."""
+    """Check for qiskit[visualization], a separate extra that `qc.draw("mpl")` needs."""
     missing = []
     for module in ("matplotlib", "pylatexenc"):
         try:

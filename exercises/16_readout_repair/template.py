@@ -11,11 +11,9 @@ LABELS = ("00", "01", "10", "11")
 
 
 def prepare(label):
-    """A circuit preparing that computational basis state, measured.
+    """Return a measured circuit that prepares the basis state `label`.
 
-    Given: this is exercise 11's endianness rule and nothing else. The label
-    "01" means qubit 0 was measured as 1, so the character on the RIGHT is the
-    one that decides whether qubit 0 gets flipped.
+    Given to you. As in exercise 11, the RIGHT character of the label sets qubit 0.
     """
     qc = QuantumCircuit(2)
     if label[1] == "1":
@@ -26,30 +24,17 @@ def prepare(label):
     return qc
 
 
-# TODO: build the response matrix.
-#
-#       `columns` is a dict: prepared label -> the counts that came back.
+# TODO: build the response matrix from `columns`, a dict: prepared label -> counts.
 #       Entry [i][j] is the probability of MEASURING LABELS[i] when LABELS[j] was
 #       prepared, so column j is the counts for LABELS[j] divided by its own total.
-#
-#       Write the outer loop over the PREPARED label and the inner one over the
-#       measured label, and the indices land the right way round.
-#
-#       Return a 4x4 numpy array. Each column should add up to 1.
+#       Return a 4x4 numpy array whose columns each add up to 1.
 def response_matrix(columns):
     return None
 
 
-# TODO: undo the readout error.
-#
-#       Put `counts` into a vector in LABELS order, solve A @ true = observed for
-#       true, and return the result as a dict label -> number.
-#
-#       np.linalg.solve(matrix, vector) does the solving.
-#
-#       Return the numbers as they come out. Do not clamp a negative entry to
-#       zero: a negative is the raw method being honest about what the data
-#       supports, the artifact points it out, and clamping it breaks the shot
-#       total the runner checks.
+# TODO: undo the readout error. Put `counts` into a vector in LABELS order,
+#       solve A @ true = observed with np.linalg.solve(matrix, vector), and
+#       return a dict label -> number. Do not clamp negatives to zero: that
+#       breaks the shot total the runner checks.
 def corrected(matrix, counts):
     return None

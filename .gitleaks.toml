@@ -3,8 +3,8 @@ title = "quantum-exercises"
 [extend]
 useDefault = true
 
-# IBM Quantum keys are 44 generic characters, so match only when assigned to a
-# token-like name. The optional backslash before quotes catches .ipynb JSON.
+# An IBM Quantum key is 44 characters with no fixed prefix, so match it only when
+# assigned to a token-like name. The optional backslashes catch .ipynb JSON.
 [[rules]]
 id = "ibm-quantum-api-key"
 description = "IBM Quantum API key assigned to a token-like name"

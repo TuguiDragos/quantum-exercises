@@ -10,7 +10,7 @@ from quantum_exercises.checks import (
     require_circuit,
 )
 
-# Not the sampler's default of 1024, so leaving `shots=SHOTS` off the run is caught.
+# Not the sampler default of 1024, so a run without `shots=SHOTS` is caught.
 EXPECTED_SHOTS = 2048
 
 
@@ -76,8 +76,7 @@ def check(mod):
             ),
         )
 
-    # 4 sigma over 2048 shots is about plus or minus 90 counts, comfortably wide
-    # for an honest answer and still tight enough to catch a wrong circuit.
+    # 4 sigma at 2048 shots is about 90 counts either way.
     assert_counts_close(counts, {"0": 0.5, "1": 0.5})
 
     return counts_artifact(counts, caption=f"{EXPECTED_SHOTS} shots of a Hadamard")

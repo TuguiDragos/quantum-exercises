@@ -1,15 +1,7 @@
-"""Backend selection with graceful degradation.
+"""Choose the most realistic backend available and say which one it is.
 
-The hardware exercise must be finishable by someone with no IBM account, no
-network, or no QPU time left; QX_OFFLINE keeps it on a simulator in every case.
-This module answers "give me the most real
-backend available right now" and says honestly which one you got.
-
-Order of preference:
-  1. A real IBM QPU, when an account exists and a QPU is reachable.
-  2. AerSimulator with a noise model copied from a fake backend, so the lesson
-     about noise still works.
-  3. A plain noiseless AerSimulator.
+A real QPU comes first, then Aer with the noise model of a fake backend, then plain
+Aer, so the hardware exercise finishes with no IBM account, network or QPU time.
 """
 
 from __future__ import annotations
@@ -57,7 +49,7 @@ def offline() -> bool:
 
 @contextlib.contextmanager
 def quiet_runtime() -> Iterator[list[str]]:
-    """Collect the runtime client's log lines instead of letting them print.
+    """Collect the log lines of the runtime client instead of letting them print.
 
     It logs ordinary events at WARNING, which would land raw in tables and prompts.
     """
@@ -69,8 +61,8 @@ def quiet_runtime() -> Iterator[list[str]]:
             collected.append(record.getMessage())
 
     handler = _Collect()
-    # The client installs its own StreamHandler with propagate=False, so its
-    # handlers must be swapped out, then restored exactly.
+    # The client installs its own StreamHandler with propagate=False, so swap its
+    # handlers out, then restore them exactly.
     existing = logger.handlers[:]
     propagated = logger.propagate
     logger.handlers = [handler]
@@ -154,7 +146,7 @@ def queue_peek(*, min_num_qubits: int = 2) -> Queue | None:
     try:
         from qiskit_ibm_runtime import QiskitRuntimeService
 
-        # Runs in the reader's terminal, unlike get_backend whose output is piped.
+        # Unlike get_backend, this runs in the terminal itself, not in a piped worker.
         with quiet_runtime():
             backend = QiskitRuntimeService().least_busy(
                 min_num_qubits=min_num_qubits, operational=True, simulator=False
@@ -167,7 +159,7 @@ def queue_peek(*, min_num_qubits: int = 2) -> Queue | None:
 
 
 def to_isa(circuit, backend, *, optimization_level: int = 1):
-    """Transpile to the backend's instruction set, which hardware requires."""
+    """Transpile to the instruction set of the backend, which hardware requires."""
     from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
     pass_manager = generate_preset_pass_manager(

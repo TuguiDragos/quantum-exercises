@@ -10,8 +10,7 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 def build_bell() -> QuantumCircuit:
     """Return a two-qubit Bell circuit, including its measurement.
 
-    Same two gates as exercise 11, but this time the measurement belongs in the
-    circuit: hardware has no statevector to inspect, only counts.
+    Same gates as exercise 11, but measured: hardware returns counts, not a statevector.
     """
     qc = QuantumCircuit(2)
     # TODO: add the two gates, then the measurement.
@@ -21,11 +20,8 @@ def build_bell() -> QuantumCircuit:
 def to_isa(circuit: QuantumCircuit, backend) -> QuantumCircuit:
     """Rewrite `circuit` into the instruction set of `backend`.
 
-    Two steps:
-      1. build a pass manager for this backend with generate_preset_pass_manager,
-         passing optimization_level=1 and backend=backend
-      2. run the circuit through it, and return what comes back
+    Build a pass manager with generate_preset_pass_manager(optimization_level=1,
+    backend=backend), run the circuit through it, and return what comes back.
     """
-    # TODO: replace this. Returning the circuit untouched is exactly the mistake
-    #       that gets a job rejected by a real QPU.
+    # TODO: replace this. A real QPU rejects the circuit as it stands.
     return circuit

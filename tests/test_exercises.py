@@ -16,7 +16,6 @@ from quantum_exercises.worker import MAX_ARTIFACT_CHARS
 
 
 def test_solution_passes(exercise: Exercise, root: Path) -> None:
-    """Every reference solution must satisfy its own check."""
     result = run_exercise(exercise, root=root, target=exercise.solution_file)
     assert result.passed, (
         f"{exercise.slug} solution failed ({result.outcome}): "
@@ -33,14 +32,14 @@ def test_template_fails(exercise: Exercise, root: Path) -> None:
 def test_solution_produces_artifacts(exercise: Exercise, root: Path) -> None:
     """Every exercise ends in something executed and shown, not just a green tick."""
     result = run_exercise(exercise, root=root, target=exercise.solution_file)
-    # Report the outcome too: an empty list alone cannot say whether the run got that far.
+    # Show the outcome too: an empty list alone cannot say how far the run got.
     assert result.artifacts, (
         f"{exercise.slug} produced no artifact to show the learner "
         f"({result.outcome}): {result.message}\n{result.detail or ''}\n"
         f"{result.stderr.strip()}"
     )
 
-    # The worker clips oversized verdicts. Checked here to avoid a second run of every worker.
+    # The worker clips oversized verdicts. Checking here saves a second run per exercise.
     blob = json.dumps(result.artifacts)
     assert "further characters were cut" not in blob, f"{exercise.slug} had an artifact clipped"
     assert "artifacts too large" not in blob, f"{exercise.slug} had its artifacts replaced"
@@ -86,11 +85,7 @@ def _committed(root: Path, path: Path) -> str | None:
 
 
 def test_template_matches_the_committed_exercise(exercise: Exercise, root: Path) -> None:
-    """template.py and exercise.py must be identical in the shipped repository.
-
-    Both are read from git, so local edits cannot trip this. Guards against tools
-    like `ruff check --fix` stripping the template's deliberately unused imports.
-    """
+    """Catches `ruff check --fix` stripping the unused imports a template keeps on purpose."""
     template = _committed(root, exercise.template_file)
     original = _committed(root, exercise.exercise_file)
 
@@ -120,10 +115,7 @@ def test_has_three_hints(exercise: Exercise) -> None:
 
 
 def test_title_and_slug_fit_their_columns(exercise: Exercise) -> None:
-    """`qx list` uses fixed widths so the per-act tables line up with each other.
-
-    A title one character too long wraps and breaks the alignment.
-    """
+    """`qx list` aligns its act tables with fixed widths, and a longer title wraps."""
     from quantum_exercises.ui import LIST_COLUMNS
 
     widths = dict(LIST_COLUMNS)
@@ -155,8 +147,8 @@ def test_no_hardware_exercise_outside_act_three(exercises: list[Exercise]) -> No
             assert "III" in exercise.act, f"{exercise.slug} touches hardware but is not in Act III"
 
 
-# Reading the learner's file back tests the spelling, not the answer. Every way
-# of pulling source text in is listed, so a rewrite through another call is caught.
+# Reading the file of the learner back tests spelling, not the answer. The list
+# covers every way to pull source text in, so another call cannot slip through.
 SOURCE_READING = frozenset(
     {
         "getsource",
@@ -242,7 +234,7 @@ def test_every_cross_reference_points_at_an_exercise_that_exists(
 
 
 def test_readme_table_matches_the_exercises(exercises: list[Exercise], root: Path) -> None:
-    """The table in the main README is written by hand and drifts silently."""
+    """The main README table is hand-written and drifts silently."""
     readme = (root / "README.md").read_text(encoding="utf-8")
     rows = dict(re.findall(r"^\| (\d{2}) \| ([^|]+?) \|", readme, re.MULTILINE))
     for exercise in exercises:

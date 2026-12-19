@@ -5,7 +5,6 @@ from qiskit.primitives import StatevectorSampler
 
 from quantum_exercises.checks import CheckFailed, counts_artifact, require
 
-# Seeded, so the expected counts are exact rather than statistical.
 CASES = [
     ("one qubit, Hadamard", 1, [("h", 0)], 512),
     ("two qubits, Bell state", 2, [("h", 0), ("cx", (0, 1))], 1024),
@@ -43,6 +42,7 @@ def check(mod):
                     "the tally. Call .get_counts() on it."
                 ),
             )
+        # Both sides read the same result object, so they must match exactly.
         if dict(actual_counts) != expected_counts:
             raise CheckFailed(
                 f"read_counts gave the wrong answer for the {label} case.",

@@ -49,7 +49,6 @@ def test_every_state_a_run_can_produce_survives_the_round_trip(
 
 
 def test_solved_survives_a_later_pass(tmp_path: Path) -> None:
-    """Revealing the answer is not undone by passing the check afterwards."""
     state = state_module.State()
     state.mark_solved("03_first_circuit")
     state.mark_done("03_first_circuit")
@@ -220,7 +219,6 @@ def test_unreadable_reports_what_load_silently_discards(
 
 
 def test_a_missing_state_file_is_not_unreadable(tmp_path: Path) -> None:
-    """Nothing recorded yet is the ordinary case, not damage."""
     assert state_module.unreadable(tmp_path) is False
 
 
@@ -301,10 +299,9 @@ class TestLocking:
 
 
 class TestTheWindowsLock:
-    """The nt branch, run everywhere against a stand-in for msvcrt.
+    """The nt branch, run everywhere against a stand-in, as no CI job measures Windows coverage.
 
-    No job measures coverage on Windows, and `msvcrt.locking` differs from flock: it
-    claims one byte, retries ten times a second apart, then raises.
+    msvcrt.locking claims one byte, retries ten times a second apart, then raises.
     """
 
     @staticmethod
@@ -320,7 +317,7 @@ class TestTheWindowsLock:
         monkeypatch.setitem(sys.modules, "msvcrt", msvcrt)
         monkeypatch.setattr(os, "name", "nt")
 
-        # Registered in sys.modules: state.py defers annotations, so dataclasses look it up.
+        # Register it in sys.modules: state.py defers annotations, so dataclasses look it up.
         module = ModuleType("qx_state_as_windows_sees_it")
         module.__file__ = name
         monkeypatch.setitem(sys.modules, module.__name__, module)

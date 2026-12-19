@@ -10,7 +10,7 @@ qc = QuantumCircuit(1)
 qc.ry(THETA, 0)
 qc.measure_all()
 
-# Amplitudes are cos(theta/2) and sin(theta/2); the Born rule squares them.
+# The Born rule squares each amplitude.
 predicted = {
     "0": math.cos(THETA / 2) ** 2,
     "1": math.sin(THETA / 2) ** 2,

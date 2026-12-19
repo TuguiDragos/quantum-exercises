@@ -1,7 +1,7 @@
 """Translate Python and Qiskit exceptions into the language of the domain.
 
-Every pattern was taken from a real error on the pinned stack. When you add a
-rule, trigger the error first and paste the real message.
+Every pattern comes from a real error on the pinned stack. When you add a rule,
+trigger the error first and paste the real message.
 """
 
 from __future__ import annotations

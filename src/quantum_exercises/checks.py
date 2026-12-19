@@ -1,12 +1,7 @@
-"""Verification primitives shared by every exercise's check.py.
+"""Verification helpers shared by the check.py of every exercise.
 
-Two rules drive this module:
-
-1. Compare objects, never text. States and operators go through ``.equiv``, which
-   ignores global phase - the physically meaningless part a beginner should not
-   be punished for.
-2. Never assert exact measurement counts. Sampling is random. Assert either the
-   support of the distribution or proportions inside a statistical tolerance.
+Compare objects, never text: ``.equiv`` ignores global phase, which has no physical
+meaning. Sampling is random, so assert the support or proportions within a tolerance.
 """
 
 from __future__ import annotations
@@ -21,7 +16,7 @@ from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator, Statevector
 from scipy.stats import chi2
 
-# Looser than Qiskit's default (1e-8) so a different but correct gate order passes.
+# Looser than the Qiskit default (1e-8), so a different but correct gate order passes.
 ATOL = 1e-6
 
 # Two-sided z=4: a ~6.3e-5 false-failure rate per assertion, so CI does not flake.
@@ -31,7 +26,7 @@ CHI2_ALPHA = 0.001
 
 
 class CheckFailed(Exception):
-    """Raised when a learner's answer is wrong. The message is shown verbatim."""
+    """Raised when an answer is wrong. The learner sees the message verbatim."""
 
     def __init__(self, message: str, detail: str | None = None) -> None:
         super().__init__(message)
@@ -50,11 +45,6 @@ class Artifact:
     caption: str
     payload: Any
     meta: dict[str, Any] = field(default_factory=dict)
-
-
-# --------------------------------------------------------------------------
-# Serialization helpers (results travel to the parent process as JSON)
-# --------------------------------------------------------------------------
 
 
 def _c(z: complex) -> list[float]:
@@ -92,11 +82,6 @@ def text_artifact(text: str, caption: str = "") -> Artifact:
     return Artifact(kind="text", caption=caption, payload=str(text))
 
 
-# --------------------------------------------------------------------------
-# Fetching the learner's work out of their module
-# --------------------------------------------------------------------------
-
-
 def require(
     mod: ModuleType, name: str, expected_type: type | tuple[type, ...] | None = None
 ) -> Any:
@@ -128,16 +113,10 @@ def require_circuit(mod: ModuleType, name: str = "qc") -> QuantumCircuit:
     return require(mod, name, QuantumCircuit)
 
 
-# --------------------------------------------------------------------------
-# State and operator checks
-# --------------------------------------------------------------------------
-
-
 def as_statevector(source: QuantumCircuit | Statevector) -> Statevector:
     """Build a Statevector, tolerating a circuit that already has measurements.
 
-    Statevector(qc) raises on any classical-bit instruction, so final measurements
-    are stripped first.
+    Statevector(qc) raises on any classical-bit instruction, so strip final measurements first.
     """
     if isinstance(source, Statevector):
         return source
@@ -268,21 +247,15 @@ def _fmt_probs(sv: Statevector, limit: int = 8) -> str:
     return "{" + ", ".join(f"'{k}': {v:.4f}" for k, v in items) + "}"
 
 
-# --------------------------------------------------------------------------
-# Measurement-count checks
-# --------------------------------------------------------------------------
-
-
 def assert_counts_support(
     counts: dict[str, int],
     expected_keys: set[str],
     *,
     message: str | None = None,
 ) -> None:
-    """Assert exactly which outcomes appear, ignoring how often. Noise-free only.
+    """Assert exactly which outcomes appear, ignoring how often.
 
-    Use this when the physics forbids an outcome outright, not on hardware, where
-    noise puts a few shots almost anywhere.
+    Noise-free only: on hardware, noise puts a few shots almost anywhere.
     """
     seen = {k for k, v in counts.items() if v > 0}
     unexpected = seen - expected_keys
@@ -310,10 +283,7 @@ def assert_counts_close(
     z: float = Z_THRESHOLD,
     message: str | None = None,
 ) -> None:
-    """Per-outcome proportion test against the binomial standard error.
-
-    SE = sqrt(p(1-p)/N); an outcome passes when |k/N - p| < z * SE.
-    """
+    """Assert that each outcome lands within ``z`` binomial standard errors of its prediction."""
     shots = sum(counts.values())
     if shots <= 0:
         raise CheckFailed("No shots were recorded, so there is nothing to compare.")

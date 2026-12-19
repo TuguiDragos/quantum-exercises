@@ -1,4 +1,4 @@
-"""Subprocess isolation: what happens when a learner's file misbehaves."""
+"""Subprocess isolation: what happens when a learner file misbehaves."""
 
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def test_sys_exit_is_caught_as_an_error(synthetic: Exercise, tmp_path: Path) -> 
 
 
 def test_hard_exit_is_reported_as_a_crash(synthetic: Exercise, tmp_path: Path) -> None:
-    """os._exit skips every handler, so no result file is written."""
+    """os._exit skips every handler, so the worker writes no result file."""
     _write(synthetic, "import os\n\nos._exit(1)\n")
     result = run_exercise(synthetic, root=tmp_path)
     assert result.outcome == "crash"
@@ -147,7 +147,7 @@ class TestHardening:
         assert result.error_type == "EOFError"
 
     def test_runaway_output_is_capped(self, synthetic: Exercise, tmp_path: Path) -> None:
-        """A print loop must not grow the parent's memory without bound."""
+        """A print loop must not grow the memory of the parent without bound."""
         _write(
             synthetic,
             "import sys\nfor _ in range(20000):\n    sys.stdout.write('A' * 4096 + '\\n')\n"
@@ -191,7 +191,7 @@ class TestHardening:
     def test_a_stray_module_in_the_root_does_not_break_the_run(
         self, synthetic: Exercise, tmp_path: Path
     ) -> None:
-        """A learner's scratch qiskit.py must not shadow the real package."""
+        """A scratch qiskit.py in the course must not shadow the real package."""
         (tmp_path / "qiskit.py").write_text("BROKEN = True\n", encoding="utf-8")
         _write(synthetic, "answer = 42\n")
         result = run_exercise(synthetic, root=tmp_path)
@@ -252,7 +252,7 @@ def _alive(pid: int) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
-    except PermissionError:  # pragma: no cover - someone else's process, so it exists
+    except PermissionError:  # pragma: no cover - owned by another user, so it exists
         return True
     return True
 
@@ -266,7 +266,7 @@ def _wait_until_gone(pid: int, seconds: float = 10.0) -> bool:
     return not _alive(pid)
 
 
-# Windows has no process groups; its taskkill branch is not exercised here.
+# Windows has no process groups, so these tests skip its taskkill branch.
 posix_only = pytest.mark.skipif(os.name == "nt", reason="process groups are POSIX")
 
 
@@ -321,7 +321,7 @@ class TestNothingIsLeftRunning:
                 raise KeyboardInterrupt
             return real_wait(self, timeout=timeout)
 
-        # Captured before Popen is replaced by the spy above.
+        # real_popen predates the spy, so this patches the real class.
         monkeypatch.setattr(real_popen, "wait", wait)
         monkeypatch.setattr(runner.subprocess, "Popen", spy)
 
@@ -336,7 +336,6 @@ class TestNothingIsLeftRunning:
 def test_kill_tree_still_kills_when_there_is_no_process_group(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Without a process group, the direct kill is all that is left."""
     import subprocess
     import sys
 
@@ -351,10 +350,7 @@ def test_kill_tree_still_kills_when_there_is_no_process_group(
 
 
 class TestHardwareIsFencedOff:
-    """A QPU job costs real quota, so it takes an answer to send one.
-
-    The parent's only lever is the environment it hands the child; the default is no.
-    """
+    """A QPU job costs real quota, so the parent fences it off in the environment of the child."""
 
     @staticmethod
     def _hardware(exercise: Exercise) -> Exercise:
@@ -377,7 +373,7 @@ class TestHardwareIsFencedOff:
     def test_a_reader_who_set_it_keeps_it(
         self, synthetic: Exercise, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Consent unblocks the fence; it never takes down one of the reader's own."""
+        """Consent lifts the fence of qx, never one the reader set up."""
         monkeypatch.setenv(OFFLINE_ENV, "1")
         env = runner._child_env(self._hardware(synthetic), allow_hardware=True)
         assert env[OFFLINE_ENV] == "1"
@@ -385,12 +381,11 @@ class TestHardwareIsFencedOff:
     def test_a_simulator_exercise_is_left_exactly_as_it_was(
         self, synthetic: Exercise, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Only the exercise that can reach IBM is fenced, so nothing else changes."""
         monkeypatch.delenv(OFFLINE_ENV, raising=False)
         assert OFFLINE_ENV not in runner._child_env(synthetic, allow_hardware=False)
 
     def test_the_default_is_the_safe_answer(self) -> None:
-        """A caller that has not thought about hardware cannot spend anyone's quota."""
+        """A caller that never thought about hardware cannot spend quota."""
         import inspect
 
         assert inspect.signature(run_exercise).parameters["allow_hardware"].default is False
@@ -401,7 +396,7 @@ class TestRanOn:
         assert ran_on([{"meta": {"ran_on": "hardware"}}]) == "hardware"
 
     def test_tolerates_meta_being_none(self) -> None:
-        """A hand-written artifact dict can carry meta=None; that must not crash."""
+        """A hand-written artifact dict can carry meta=None."""
         assert ran_on([{"meta": None}, {"meta": {"ran_on": "simulator"}}]) == "simulator"
 
     def test_tolerates_junk_entries(self) -> None:

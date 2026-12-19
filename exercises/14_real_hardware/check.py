@@ -20,16 +20,13 @@ INV_SQRT2 = 1 / math.sqrt(2)
 BELL = Statevector([INV_SQRT2, 0, 0, INV_SQRT2])
 SHOTS = 1024
 
-# Instructions that are legal in an ISA circuit without appearing in the
-# backend's operation list.
+# Allowed in an ISA circuit even when the backend does not list them as operations.
 STRUCTURAL_OPS = {"barrier", "delay"}
 
-# Well below what any working QPU gives for a Bell state, and well above the 0.5
-# you would get from an unentangled circuit.
+# Well below any working QPU, and well above the 0.5 an unentangled circuit gives.
 MIN_AGREEMENT = 0.6
 
-# Each of 00 and 11 should be near half. Loose enough for real readout bias,
-# tight enough to reject a circuit that always answers the same thing.
+# Loose enough for real readout bias, tight enough to catch a circuit stuck on one answer.
 MIN_SHARE = 0.25
 
 
@@ -105,7 +102,7 @@ def check(mod):
     return [
         counts_artifact(counts, caption=f"{SHOTS} shots on {selection.describe()}"),
         text_artifact(_summary(selection, bell, isa, agreed, disagreed), caption="What happened"),
-        # Recorded in the state file so `qx list` can show hardware versus simulator.
+        # qx records this in the state file, so `qx list` can show hardware or simulator.
         Artifact(kind="text", caption="", payload="", meta={"ran_on": selection.kind}),
     ]
 

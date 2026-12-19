@@ -32,7 +32,7 @@ def balanced_not() -> QuantumCircuit:
 def deutsch(oracle: QuantumCircuit) -> QuantumCircuit:
     qc = QuantumCircuit(1)
     qc.h(0)
-    # One call. The single query sees both inputs because of the Hadamard above.
+    # One query, which sees both inputs because of the Hadamard above.
     qc.compose(oracle, inplace=True)
     qc.h(0)
     qc.measure_all()

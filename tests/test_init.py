@@ -1,8 +1,4 @@
-"""`qx init`, which copies the bundled course somewhere writable.
-
-It never overwrites anything, so rerunning it picks up new exercises, and the
-bundled copy is never mistaken for the working one.
-"""
+"""`qx init`, which copies the bundled course somewhere writable."""
 
 from __future__ import annotations
 
@@ -24,10 +20,9 @@ def _invoke(*args: str):
 
 
 def _fail_writing(monkeypatch: pytest.MonkeyPatch, doomed: Path) -> None:
-    """Refuse to replace one particular file, leaving every other write alone.
+    """Fail the rename that would replace one file, leaving every other write alone.
 
-    The refusal sits on the rename, where a replacement lands. A read-only file would
-    stop the backup instead and behave differently on Windows.
+    A read-only file would stop the backup instead, and Windows treats it differently.
     """
     real = cli.os.replace
 
@@ -93,7 +88,7 @@ class TestWhereTheTemplateComesFrom:
     def test_a_clone_is_found_from_the_package_not_from_where_qx_runs(
         self, checkout: Path, tmp_path: Path, monkeypatch
     ) -> None:
-        """Searched from the working directory, the template was the course being topped up."""
+        """Searching from the working directory once picked the course being topped up."""
         learner = tmp_path / "learner"
         shutil.copytree(checkout / registry.EXERCISES_DIR, learner / registry.EXERCISES_DIR)
         monkeypatch.chdir(learner)
@@ -102,9 +97,7 @@ class TestWhereTheTemplateComesFrom:
         assert registry.course_template() == checkout
 
     def test_the_bundled_course_is_never_found_by_the_root_search(self, root: Path) -> None:
-        """find_project_root walks up from the package, so a course nested inside it is
-        never found, and an installed read-only copy is never the one edited.
-        """
+        """Walking up from the package skips the bundle nested inside, so qx never edits it."""
         package = Path(registry.__file__).resolve().parent
         for directory in [package, *package.parents]:
             assert not registry.holds_exercises(directory) or directory == root
@@ -124,7 +117,7 @@ class TestFirstRun:
         assert (target / "exercises" / "01_environment" / "check.py").is_file()
 
     def test_the_copy_is_a_course_the_tool_can_find(self, tmp_path: Path) -> None:
-        """A directory discovery does not accept would leave files with no way to run them."""
+        """A copy that discovery rejects would leave files no command can run."""
         target = tmp_path / "my-course"
         _invoke("init", str(target))
 
@@ -150,7 +143,7 @@ class TestFirstRun:
         assert (tmp_path / cli.DEFAULT_COURSE_DIR / "exercises").is_dir()
 
     def test_standing_in_a_course_means_this_one(self, tmp_path: Path, monkeypatch) -> None:
-        """The documented upgrade line is run from inside the course."""
+        """The documented upgrade command runs from inside the course."""
         target = tmp_path / "my-course"
         _invoke("init", str(target))
         monkeypatch.chdir(target)
@@ -194,7 +187,6 @@ class TestFirstRun:
         assert _invoke("init", str(course)).exit_code == 0
 
     def test_a_path_whose_parents_do_not_exist_yet_is_made(self, tmp_path: Path) -> None:
-        """`qx init work/quantum/course` on a machine with none of those directories."""
         target = tmp_path / "work" / "quantum" / "course"
 
         assert _invoke("init", str(target)).exit_code == 0
@@ -223,10 +215,7 @@ class TestRunningItAgain:
     def test_qx_from_a_checkout_fills_in_the_course_it_stands_in(
         self, checkout: Path, tmp_path: Path, monkeypatch
     ) -> None:
-        """`uv run --project <clone> qx init` in a course with an exercise missing.
-
-        The course was its own template, so this said nothing was copied.
-        """
+        """`uv run --project <clone> qx init` once used the course as its own template."""
         target = tmp_path / "my-course"
         _invoke("init", str(target))
         shutil.rmtree(target / registry.EXERCISES_DIR / "02_dictionaries")
@@ -277,7 +266,7 @@ class TestTheCourseReadme:
         assert cli.LEARNER_FILE in said
 
     def test_a_readme_this_command_did_not_write_is_never_replaced(self, tmp_path: Path) -> None:
-        """`qx init .` in a clone would otherwise overwrite the project's own README."""
+        """`qx init .` in a clone would otherwise overwrite the README of the project."""
         target = tmp_path / "my-course"
         target.mkdir()
         (target / cli.COURSE_README).write_text("mine\n", encoding="utf-8")
@@ -303,7 +292,7 @@ class TestTheCourseReadme:
         assert f"symlink stands where the course goes: {cli.COURSE_README}" in said
 
     def test_one_this_command_wrote_is_brought_up_to_date(self, tmp_path: Path) -> None:
-        """Recognized by its title line, so only a note this command wrote is replaced."""
+        """init recognizes its own note by the title line and replaces only that."""
         target = tmp_path / "my-course"
         _invoke("init", str(target))
         readme = target / cli.COURSE_README
@@ -319,11 +308,7 @@ class TestTheCourseReadme:
 
 
 class TestRefresh:
-    """`--refresh` brings lesson fixes into a course already copied.
-
-    Plain `qx init` skips existing files, so a fixed `check.py` never arrives.
-    `exercise.py` is never touched.
-    """
+    """`--refresh` brings lesson fixes into a course already copied; plain `qx init` skips them."""
 
     def test_an_edited_lesson_file_is_brought_up_to_date(self, target: Path) -> None:
         hints = target / "exercises" / "01_environment" / "hints.md"
@@ -368,7 +353,7 @@ class TestRefresh:
         assert hints.is_file()
 
     def test_a_deleted_answer_stays_deleted(self, target: Path) -> None:
-        """`qx reset` restores that one, out of a template.py this does keep current."""
+        """`qx reset` restores it from template.py, which --refresh keeps current."""
         mine = target / "exercises" / "02_dictionaries" / cli.LEARNER_FILE
         mine.unlink()
 
@@ -432,10 +417,7 @@ class TestRefresh:
         assert first.read_text(encoding="utf-8") != "stale\n"
 
     def test_a_replacement_that_fails_keeps_both_copies(self, target: Path, monkeypatch) -> None:
-        """A disk filling up mid-copy must not lose the learner's edit.
-
-        A plain copy truncates first, so the backup has to survive a failed replacement.
-        """
+        """A full disk mid-copy must not lose an edit; a plain copy would truncate first."""
         hints = target / "exercises" / "01_environment" / "hints.md"
         hints.write_text("hours of my own notes\n", encoding="utf-8")
         _fail_writing(monkeypatch, hints)
@@ -464,10 +446,9 @@ class TestRefresh:
         assert hints.stat().st_mode & 0o777 == untouched.stat().st_mode & 0o777
 
     def test_the_copy_set_aside_keeps_them_too(self, target: Path) -> None:
-        """The backup keeps the original mode too; copyfile carries only the bytes.
+        """copyfile copies only the bytes, so the backup must get its mode some other way.
 
-        Modes are compared with each other rather than with 0600, because Windows has no
-        Unix permission bits.
+        Compare the two modes rather than 0600: Windows has no Unix permission bits.
         """
         hints = target / "exercises" / "01_environment" / "hints.md"
         hints.write_text("mine, and not for anyone else\n", encoding="utf-8")
@@ -491,7 +472,6 @@ class TestRefresh:
         assert kept == ["the first thing I wrote\n", "the second thing I wrote\n"]
 
     def test_a_symlink_in_place_of_a_lesson_file_is_refused(self, target: Path, tmp_path) -> None:
-        """A link where `hints.md` belongs must not let the refresh write elsewhere."""
         outside = tmp_path / "not-mine.txt"
         outside.write_text("someone else's file\n", encoding="utf-8")
         hints = target / "exercises" / "01_environment" / "hints.md"
@@ -563,7 +543,7 @@ class TestRefusals:
         result = _invoke("init", str(target))
 
         assert result.exit_code == 2
-        # Whitespace collapsed: the path comes first, so the wrap point moves with its length.
+        # Collapse whitespace: the path comes first, so the wrap point moves with its length.
         assert "is a file" in " ".join(result.stdout.split())
         assert target.read_text(encoding="utf-8") == "x"
 
@@ -640,10 +620,7 @@ class TestRefusals:
         assert "exercises/01_environment" in " ".join(result.stdout.split())
 
     def test_no_course_anywhere_says_so(self, tmp_path: Path, course: Path, monkeypatch) -> None:
-        """Reachable only from a source checkout with the exercises moved away.
-
-        A course in the working directory or in QX_ROOT is not one to copy from.
-        """
+        """A course in the working directory or in QX_ROOT must not count as a template."""
         package = tmp_path / "src" / "quantum_exercises"
         package.mkdir(parents=True)
         monkeypatch.setattr(registry, "PACKAGE_DIR", package)
@@ -659,7 +636,7 @@ class TestRefusals:
 
 class TestWhatIsCopied:
     def test_bytecode_and_hidden_files_are_left_behind(self, course: Path, tmp_path: Path) -> None:
-        """Importing a check.py in-process leaves __pycache__ behind; none of it is copied."""
+        """Importing a check.py in-process leaves __pycache__ behind, and init must not copy it."""
         (course / registry.EXERCISES_DIR / "01_environment" / "__pycache__").mkdir()
         (course / registry.EXERCISES_DIR / "__pycache__").mkdir()
         (course / registry.EXERCISES_DIR / ".DS_Store").write_text("", encoding="utf-8")
@@ -671,7 +648,6 @@ class TestWhatIsCopied:
         assert not list(target.rglob(".DS_Store"))
 
     def test_a_missing_part_of_the_template_is_skipped(self, course: Path, tmp_path: Path) -> None:
-        """A template with no notebooks still yields a working course."""
         shutil.rmtree(course / registry.NOTEBOOKS_DIR)
 
         target = tmp_path / "my-course"

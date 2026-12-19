@@ -12,22 +12,15 @@ from qiskit.quantum_info import SparsePauliOp
 observable_x = None
 
 
-# TODO: return cos(theta) * Z + sin(theta) * X as one observable.
-#
+# TODO: return cos(theta) * Z + sin(theta) * X as one observable, theta in radians.
 #       SparsePauliOp takes a list of Paulis and a list of coefficients:
 #           SparsePauliOp(["Z", "X"], coeffs=[a, b])
-#
-#       theta is in radians, which is what math.cos and math.sin want.
 def observable_at(theta):
     pass
 
 
-# TODO: return a NEW circuit that measures X on qubit 0.
-#
-#       The hardware has one measurement and it reads Z, so rotate first: H
-#       swaps the X and Z axes. Then add the measurement.
-#
-#       Copy the circuit before you touch it. The runner uses the original again
-#       after your function returns, so appending to it in place corrupts later checks.
+# TODO: return a NEW circuit that measures X on qubit 0. The hardware only
+#       measures Z, so rotate first (H swaps the X and Z axes), then measure.
+#       Work on circuit.copy(): the runner reuses the original afterwards.
 def to_x_basis(circuit):
     pass

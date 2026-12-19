@@ -2,12 +2,12 @@
 
 from qiskit import QuantumCircuit
 
-# H is its own inverse: the second one interferes the two routes back together.
+# H is its own inverse: the two routes to |1> cancel.
 qc_undo = QuantumCircuit(1)
 qc_undo.h(0)
 qc_undo.h(0)
 
-# Z flips the sign of the |1> amplitude, so the cancellation lands on |0> instead.
+# Z flips the sign of the |1> amplitude, so now the routes to |0> cancel.
 qc_flip = QuantumCircuit(1)
 qc_flip.h(0)
 qc_flip.z(0)

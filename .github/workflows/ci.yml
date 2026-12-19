@@ -67,8 +67,7 @@ jobs:
       - run: uv sync --locked --all-extras --dev
       - run: uv run pytest -q
 
-  # coverage is pulled in with --with so it stays out of pyproject.toml and uv.lock.
-  # Threshold and settings live in [tool.coverage].
+  # --with keeps coverage out of the dependencies; its settings are in [tool.coverage].
   coverage:
     runs-on: ubuntu-latest
     permissions:
@@ -85,7 +84,7 @@ jobs:
       - run: uv run --with coverage python -m coverage combine
       - run: uv run --with coverage python -m coverage report
 
-  # The README's install path; also proves qx finds the exercises from any directory.
+  # Proves an editable install finds the exercises from any directory.
   install:
     runs-on: ubuntu-latest
     permissions:
@@ -109,8 +108,7 @@ jobs:
           qx doctor
           qx list
 
-  # Installs the built wheel with no repository around and runs a learner to a
-  # passing exercise, proving the wheel carries the course.
+  # Proves the built wheel carries the course, with no repository around.
   wheel:
     runs-on: ubuntu-latest
     permissions:

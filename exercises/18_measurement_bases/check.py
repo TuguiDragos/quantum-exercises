@@ -17,12 +17,10 @@ ATOL = 1e-6
 SEED = 16
 SAMPLING_TOL = 0.05
 
-# The angles observable_at is asked about. 0 and pi/2 pin it to Z and X; the
-# others make a hardcoded pair of coefficients impossible.
+# 0 and pi/2 pin observable_at to Z and X; the others rule out hardcoded coefficients.
 ANGLES = [0.0, math.pi / 2, math.pi / 3, 1.2, -0.4]
 
-# ry(phi)|0> has <X> = sin(phi). Includes phi = 0, where <X> is 0 and the two
-# outcomes have to come out even.
+# <X> of ry(phi)|0> is sin(phi). At phi = 0 it is 0, so the outcomes must come out even.
 PHIS = [0.0, math.pi / 2, math.pi / 3, 2.0]
 
 

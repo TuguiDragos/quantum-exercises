@@ -116,7 +116,6 @@ class TestWatchExercise:
     def test_first_pass_advances_without_any_file_event(
         self, sandbox: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """An exercise that already passes must move on before watching begins."""
         _solve(sandbox, "01_environment")
         exercises = load_exercises(sandbox)
         calls = _fake_watch([[]], monkeypatch)
@@ -129,7 +128,7 @@ class TestWatchExercise:
     def test_every_exercise_complete_stops_immediately(
         self, sandbox: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Completion is decided by recorded state, not by what sits on disk."""
+        """Recorded state decides completion, not what sits on disk."""
         from quantum_exercises.state import save
 
         exercises = load_exercises(sandbox)
@@ -176,7 +175,6 @@ class TestWatchExercise:
     def test_failing_save_re_announces_and_keeps_watching(
         self, sandbox: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """A save that still fails must re-announce rather than advance."""
         exercises = load_exercises(sandbox)
         target = exercises[0].exercise_file
         announced: list = []

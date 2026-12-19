@@ -19,7 +19,7 @@ runner = CliRunner()
 def sandbox(tmp_path: Path, root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     shutil.copytree(root / "exercises", tmp_path / "exercises")
     monkeypatch.setenv("QX_ROOT", str(tmp_path))
-    # Isolated from the real saved account, which `qx doctor` reads.
+    # `qx doctor` reads the saved account, so point it at a file that does not exist.
     monkeypatch.setattr(doctor, "CREDENTIALS_PATH", tmp_path / "no-account.json")
     return tmp_path
 
@@ -28,16 +28,12 @@ def _invoke(*args: str):
     return runner.invoke(app, list(args))
 
 
-# The Box Drawing block, which is every glyph a rich panel or table is framed in.
+# The Unicode Box Drawing block, which holds every frame glyph rich draws.
 _BOX = re.compile(r"[─-╿]")
 
 
 def _said(result) -> str:
-    """The output as one line, with the frame taken out.
-
-    Border glyphs sit between the halves of a wrapped phrase, so collapsing
-    whitespace alone is not enough.
-    """
+    """Flatten the output to one line, dropping the frame glyphs that split wrapped phrases."""
     return " ".join(_BOX.sub(" ", result.stdout).split())
 
 
@@ -165,8 +161,6 @@ class TestOutsideARepository:
 
 
 class TestRecoveryFromADeletedFile:
-    """A deleted exercise.py must not break every command, including the repair."""
-
     @staticmethod
     def _delete(sandbox: Path, slug: str) -> Path:
         target = sandbox / "exercises" / slug / "exercise.py"
@@ -196,7 +190,6 @@ class TestRecoveryFromADeletedFile:
         )
 
     def test_one_broken_exercise_does_not_block_the_others(self, sandbox: Path) -> None:
-        """Break the last exercise, found by name rather than number, then work on the first."""
         last = sorted(p.name for p in (sandbox / "exercises").iterdir() if p.is_dir())[-1]
         self._delete(sandbox, last)
         shutil.copyfile(

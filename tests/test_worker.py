@@ -1,7 +1,7 @@
 """The child process, including the mistakes an exercise author can make.
 
-An AuthoringError is never the learner's fault, so each of these has to come back
-as internal_error naming check.py, not as a failed answer.
+An AuthoringError is never the fault of the learner, so it must come back as
+internal_error naming check.py, not as a failed answer.
 """
 
 from __future__ import annotations
@@ -137,7 +137,7 @@ def test_a_nested_payload_survives_json(tmp_path: Path) -> None:
 
 
 class TestVerdictBounds:
-    """The verdict file is the other way out of this process, so it is bounded too."""
+    """The verdict file is the other way out of this process, so the worker bounds it too."""
 
     def test_a_giant_artifact_payload_is_clipped(self, tmp_path: Path) -> None:
         huge = "A" * (worker_module.MAX_FIELD_CHARS * 3)
@@ -190,8 +190,6 @@ class TestVerdictBounds:
     def test_a_payload_json_cannot_walk_is_reported_not_fatal(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """json.dumps raising RecursionError must not kill the worker."""
-
         def boom(payload: dict) -> dict:
             raise RecursionError("maximum recursion depth exceeded")
 

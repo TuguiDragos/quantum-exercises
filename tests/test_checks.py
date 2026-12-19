@@ -54,7 +54,7 @@ class TestOperatorChecks:
         checks.assert_operator_equiv(qc, Operator(HGate()))
 
     def test_accepts_circuit_as_target(self) -> None:
-        """A QuantumCircuit target must not be routed through numpy."""
+        """np.asarray raises on a QuantumCircuit, so the target must not go through numpy."""
         left = QuantumCircuit(1)
         left.h(0)
         right = QuantumCircuit(1)
@@ -190,7 +190,6 @@ class TestInvariants:
 
     @pytest.mark.parametrize("counts", SAMPLES)
     def test_a_prediction_that_matches_exactly_is_never_rejected(self, counts: dict) -> None:
-        """The tolerance may be as tight as you like; zero deviation must pass it."""
         shots = sum(counts.values())
         exact = {outcome: value / shots for outcome, value in counts.items()}
         checks.assert_counts_close(counts, exact)

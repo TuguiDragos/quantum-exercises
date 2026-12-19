@@ -12,20 +12,13 @@ observable_z = None
 
 
 # TODO: return the expectation value of `observable` on `circuit`, as a float.
-#
-#       StatevectorEstimator().run([(circuit, observable)]).result()
-#
-#       is one job carrying one (circuit, observable) pair. The number is at
-#       result[0].data.evs, and it comes back as a NumPy value, so wrap it.
-#
-#       The circuit has no measurement, and must not get one.
+#       Run one (circuit, observable) pair through StatevectorEstimator and read
+#       result[0].data.evs. Do not add a measurement to the circuit.
 def expectation(circuit, observable):
     pass
 
 
-# TODO: the same number, from counts instead of from the Estimator.
-#
-#       Z reads +1 for outcome "0" and -1 for outcome "1", so the average over
-#       every shot is P(0) - P(1). The counts dict has one-character keys here.
+# TODO: the same number, from counts instead of from the Estimator: P(0) - P(1).
+#       The counts dict has one-character keys here.
 def z_from_counts(counts):
     pass

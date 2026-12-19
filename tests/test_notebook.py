@@ -90,11 +90,7 @@ def test_every_code_cell_runs(
 
 @pytest.fixture(scope="module")
 def noise_lab_on_eagle(root: Path) -> dict:
-    """Lab 2 up to its GHZ table, on FakeSherbrooke swapped in as the lab describes.
-
-    Holds the device, what each code cell printed, and the circuits the GHZ cell
-    handed to a simulator.
-    """
+    """Run lab 2 up to its GHZ table, with FakeSherbrooke swapped in as the lab describes."""
     from qiskit_aer import AerSimulator
 
     path = root / NOTEBOOKS_DIR / "lab-2-noise.ipynb"
@@ -127,10 +123,9 @@ def noise_lab_on_eagle(root: Path) -> dict:
 
 
 class TestTheNoiseLabOnAnotherDevice:
-    """Lab 2 ends by suggesting a newer device. What it shows must stay true on one.
+    """Lab 2 suggests a newer device, so what it shows must stay true on one.
 
-    The swap is made as the lab describes, on an Eagle device, whose two qubit gate
-    works in one direction only.
+    Sherbrooke is an Eagle device, whose two qubit gate works in one direction only.
     """
 
     def test_the_first_cell_describes_the_device_in_use(self, noise_lab_on_eagle: dict) -> None:

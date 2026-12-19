@@ -7,11 +7,9 @@ LABELS = ("00", "01", "10", "11")
 
 
 def prepare(label):
-    """A circuit preparing that computational basis state, measured.
+    """Return a measured circuit that prepares the basis state `label`.
 
-    Given: this is exercise 11's endianness rule and nothing else. The label
-    "01" means qubit 0 was measured as 1, so the character on the RIGHT is the
-    one that decides whether qubit 0 gets flipped.
+    Given to you. As in exercise 11, the RIGHT character of the label sets qubit 0.
     """
     qc = QuantumCircuit(2)
     if label[1] == "1":

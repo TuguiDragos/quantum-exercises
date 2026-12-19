@@ -120,7 +120,6 @@ class TestMalformedExercises:
         path = _write_exercise(tmp_path / "exercises", "01_demo", meta=meta)
         assert load_exercise(path).timeout == 45
 
-    # A zero, negative or mistyped timeout must fail clearly, not with a raw ValueError.
     @pytest.mark.parametrize(
         ("value", "shown"),
         [
@@ -178,7 +177,7 @@ class TestHints:
 
 class TestNumericLookup:
     def test_superscript_digits_do_not_crash(self, exercises: list[Exercise]) -> None:
-        """'²'.isdigit() is True but int('²') raises."""
+        """str.isdigit() accepts a superscript two, but int() raises on it."""
         with pytest.raises(RegistryError, match="No exercise matches"):
             resolve("²", exercises)
 
@@ -278,7 +277,7 @@ class TestStrayDirectories:
 
 
 class TestMissingExerciseFile:
-    """exercise.py is the learner's file, so losing it must stay recoverable."""
+    """exercise.py belongs to the learner, so losing it must stay recoverable."""
 
     def test_the_exercise_still_loads(self, tmp_path: Path) -> None:
         path = _write_exercise(tmp_path / "exercises", "01_demo")

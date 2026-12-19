@@ -1,17 +1,11 @@
 name: publish-test
 
-# Rehearses publish.yml against TestPyPI. An index accepts a version only once,
-# so this checks the upload before a real version number is spent.
-#
-# Trusted publisher on test.pypi.org: owner `TuguiDragos`, repository
-# `quantum-exercises`, workflow `publish-test.yml`, environment `testpypi`.
+# Rehearses publish.yml on TestPyPI, because an index accepts each version only once.
+# The trusted publisher on test.pypi.org names this file and the `testpypi` environment.
 #
 # qiskit is not on TestPyPI, so installing the result needs PyPI too:
-#
-#   uv pip install quantum-exercises \
-#     --index-url https://test.pypi.org/simple/ \
-#     --extra-index-url https://pypi.org/simple/ \
-#     --index-strategy unsafe-best-match
+#   uv pip install quantum-exercises --index-url https://test.pypi.org/simple/ \
+#     --extra-index-url https://pypi.org/simple/ --index-strategy unsafe-best-match
 
 on:
   workflow_dispatch:

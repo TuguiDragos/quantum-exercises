@@ -19,10 +19,6 @@ from pygments.token import (
     Token,
 )
 
-# --------------------------------------------------------------------------
-# The palette
-# --------------------------------------------------------------------------
-
 BACKGROUND = "#161826"  # banners, badges, boxes
 SURFACE = "#1a1e30"  # raised surfaces sitting on the background
 ACCENT = "#9184d9"  # blurple: headings, figures, bars, rules
@@ -30,18 +26,15 @@ TEXT = "#e9e9ed"  # body text on a dark ground
 MUTED = "#343856"  # dimmed dots and borders
 OUTLINE = "#3d3f60"  # inactive outlines
 
-# A 256-color terminal (Apple's Terminal before macOS 26) rounds BACKGROUND and
+# A 256-color terminal (Terminal.app before macOS 26) rounds BACKGROUND and
 # SURFACE to pure black and navy. These greys are on its ramp, so they land as is.
 BACKGROUND_256 = "#1c1c1c"
 SURFACE_256 = "#262626"
 
-# Secondary prose: TEXT blended 30% toward BACKGROUND (7.6:1 contrast). The
-# terminal's dim attribute is never used; it is unreadable on real displays.
+# Secondary prose: TEXT blended 30% toward BACKGROUND (7.6:1 contrast). It replaces
+# the dim attribute of the terminal, which is unreadable on real displays.
 TEXT_DIM = "#aaaab1"
 
-# --------------------------------------------------------------------------
-# Semantic styles
-# --------------------------------------------------------------------------
 
 TITLE = f"bold {ACCENT}"
 HEADING = f"bold {ACCENT}"
@@ -74,7 +67,7 @@ CHECK_WARN = DETAIL
 CHECK_FAIL = f"bold {ACCENT}"
 
 
-# Rich's default markdown and table styles use named colors; override them all.
+# rich styles markdown and tables with named colors by default; override them all.
 RICH_OVERRIDES = {
     "markdown.block_quote": DETAIL,
     "markdown.code": CODE,

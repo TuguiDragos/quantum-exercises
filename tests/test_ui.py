@@ -149,8 +149,7 @@ class TestMetadataOnlyArtifacts:
 def _console_reporting(encoding: str | None) -> SimpleNamespace:
     """A stand-in console whose file claims one encoding.
 
-    Patching `file` on the real console would pin it to the current stdout on
-    teardown and break later CliRunner captures.
+    Patching `file` on the real console pins stdout on teardown and breaks CliRunner.
     """
     return SimpleNamespace(file=SimpleNamespace(encoding=encoding))
 
@@ -161,7 +160,7 @@ def test_safe_replaces_unencodable_characters(monkeypatch) -> None:
 
 
 def test_safe_passes_text_through_without_an_encoding(monkeypatch) -> None:
-    """An in-memory buffer has no encoding to fail against, so nothing is replaced."""
+    """An in-memory buffer has no encoding to fail against, so _safe replaces nothing."""
     monkeypatch.setattr(ui, "console", _console_reporting(None))
     assert ui._safe("box → drawing") == "box → drawing"
 
@@ -232,7 +231,7 @@ def test_display_path_falls_back_to_absolute(tmp_path: Path, monkeypatch) -> Non
 def test_render_failure_handles_a_path_outside_the_root(
     tmp_path: Path, root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """relative_to raises outside the root, so the full absolute path is shown instead."""
+    """relative_to raises outside the root, so the panel shows the absolute path instead."""
     console = Console(file=io.StringIO(), width=200)
     monkeypatch.setattr(ui, "console", console)
     from quantum_exercises.runner import RunResult

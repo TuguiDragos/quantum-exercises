@@ -27,7 +27,6 @@ def _state(*gates) -> QuantumCircuit:
     return qc
 
 
-# Name, circuit, and where on the sphere it belongs.
 CARDINAL = (
     ("|0>", _state(), "north pole"),
     ("|1>", _state("x"), "south pole"),
@@ -37,8 +36,7 @@ CARDINAL = (
     ("|-i>", _state("h", "sdg"), "equator, left"),
 )
 
-# Azimuth is what separates the four points around the equator, so each one is
-# checked by name rather than left to the polar angle alone.
+# Only the azimuth tells the four equator points apart, so each gets its own check.
 AZIMUTHS = (
     ("|+>", _state("h"), 0.0),
     ("|+i>", _state("h", "s"), math.pi / 2),
@@ -68,7 +66,7 @@ def check(mod):
 
 
 def _reference(circuit: QuantumCircuit) -> tuple[float, float, float]:
-    """The three coordinates, computed without touching the learner's code."""
+    """The three coordinates, worked out without calling any learner code."""
     state = Statevector(circuit)
     return tuple(float(np.real(state.expectation_value(Pauli(axis)))) for axis in "XYZ")
 
@@ -127,8 +125,7 @@ def _check_cardinals(bloch_vector) -> None:
         )
 
 
-# Every wrong ordering, written as the positions to read first, second and third
-# to get (x, y, z) back.
+# Every wrong ordering, as the positions to read in turn to get (x, y, z) back.
 _ORDERINGS = tuple(order for order in itertools.permutations((0, 1, 2)) if order != (0, 1, 2))
 
 
@@ -170,7 +167,7 @@ def _check_length(bloch_vector) -> None:
 
 
 def _check_global_phase(bloch_vector) -> None:
-    """The claim exercise 07 asked the learner to take on trust."""
+    """Check that a global phase leaves the point in place, as exercise 07 claimed."""
     plain = _state("h", "t")
     shifted = plain.copy()
     shifted.global_phase += math.pi / 2
@@ -227,13 +224,12 @@ def _check_polar(bloch_vector, angles) -> None:
         )
 
 
-# A point inside the sphere rather than on it, which is what a mixed state gives.
-# Length 0.5, so theta is arccos(0.4 / 0.5) and not arccos(0.4).
+# Inside the sphere, where a mixed state lands. Its length is 0.5, not 1.
 INSIDE = (0.3, 0.0, 0.4)
 
 
 def _check_polar_uses_the_length(angles) -> None:
-    """Inside the sphere, where arccos(z) and arccos(z / length) differ."""
+    """Test theta inside the sphere, where arccos(z) and arccos(z / length) differ."""
     got_theta, _ = _angles(angles, INSIDE, "a point inside the sphere")
     want = math.acos(INSIDE[2] / math.sqrt(sum(c * c for c in INSIDE)))
     if math.isclose(got_theta, want, abs_tol=1e-6):

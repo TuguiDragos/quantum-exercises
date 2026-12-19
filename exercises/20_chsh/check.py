@@ -12,17 +12,15 @@ from quantum_exercises.checks import CheckFailed, require, text_artifact
 
 ATOL = 1e-6
 
-# The angles that reach the quantum maximum. Verified: S = 2*sqrt(2) exactly.
+# The angles that reach the quantum maximum, S = 2*sqrt(2).
 A0, A1 = 0.0, math.pi / 2
 B0, B1 = math.pi / 4, -math.pi / 4
 
 TSIRELSON = 2.0 * math.sqrt(2.0)
 
-# Deliberately asymmetric, so a joint_observable that swaps Alice and Bob is
-# caught here. The Bell state itself cannot tell the two apart.
+# Asymmetric, to catch Alice and Bob swapped. The Bell state alone cannot tell them apart.
 ORDER_CASES = [(0.3, 1.1), (0.0, math.pi / 2), (-0.7, 0.2)]
 
-# Pairs for the correlation check. E(a, b) = cos(a - b) for this state.
 CORRELATION_CASES = [(0.0, 0.0), (A0, B0), (A1, B1), (0.4, -1.3), (2.0, 2.0)]
 
 # Far from the optimum, so S is nothing memorable. See _check_chsh_off_optimum.
@@ -61,8 +59,7 @@ def _check_order(joint_observable):
                 detail="One single-qubit observable for Alice and one for Bob, combined.",
             )
 
-        # np.kron puts its first argument on the higher-numbered qubit, matching
-        # Qiskit's little-endian labels, so Bob comes first here.
+        # Qiskit is little-endian, so np.kron takes the higher qubit, Bob, first.
         want = np.kron(_single(bob).to_matrix(), _single(alice).to_matrix())
         if np.allclose(value.to_matrix(), want, atol=ATOL):
             continue
@@ -109,8 +106,8 @@ def _check_correlation(correlation):
 SUBSTITUTION_AT = (0.3, 1.1)
 SUBSTITUTION_LABEL = f"correlation({SUBSTITUTION_AT[0]:.4f}, {SUBSTITUTION_AT[1]:.4f})"
 
-# The pieces this exercise hands the reader, each with a stand-in that moves the
-# answer well away from cos(a - b): |00> is a product state, ZZ is 1 on the Bell state.
+# The pieces correlation() builds on, each with a stand-in far from cos(a - b):
+# |00> is a product state, and ZZ is 1 on the Bell state.
 SUBSTITUTIONS = [
     ("bell", lambda: QuantumCircuit(2)),
     ("joint_observable", lambda *_: SparsePauliOp("ZZ")),
@@ -130,7 +127,7 @@ def _swapped(mod, name, replacement):
 
 
 def _follows(mod, correlation, name, replacement, baseline):
-    """Whether correlation's answer moves when the module's `name` does."""
+    """Tell whether correlation() changes its answer when `name` is swapped out."""
     with _swapped(mod, name, replacement):
         try:
             moved = _number(correlation, SUBSTITUTION_AT, SUBSTITUTION_LABEL)

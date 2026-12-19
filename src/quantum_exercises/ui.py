@@ -105,7 +105,7 @@ def panel(*, border: str = theme.BORDER_ACTIVE, heavy: bool = False, raised: boo
     return {
         "border_style": border,
         "style": _surface(theme.RAISED if raised else theme.PANEL),
-        # Square, not rounded: rounded corners notch a filled background.
+        # Rounded corners notch a filled background.
         "box": box.HEAVY if heavy else box.SQUARE,
         "expand": False,
     }
@@ -122,7 +122,7 @@ def _display_path(path: Path) -> str:
 
 
 def _bar_text(fraction: float, width: int = BAR_WIDTH, *, track: str = " ") -> Text:
-    """A bar as two spans, so the track keeps its own color instead of the fill's."""
+    """A bar as two spans, so the track and the fill each keep their own color."""
     rendered = _bar(fraction, width, track)
     used = _effective_track(track)
     filled = len(rendered.rstrip(used)) if used.strip() else len(rendered.rstrip(" "))
@@ -152,11 +152,6 @@ def _fmt_complex(re: float, im: float, places: int = 3) -> str:
         return f"{im:.{places}f}i"
     sign = "+" if im >= 0 else "-"
     return f"{re:.{places}f}{sign}{abs(im):.{places}f}i"
-
-
-# --------------------------------------------------------------------------
-# Artifacts
-# --------------------------------------------------------------------------
 
 
 def render_counts(payload: dict[str, int], caption: str) -> Panel:
@@ -218,11 +213,6 @@ def render_artifact(artifact: dict):
     except (TypeError, ValueError):
         pass
     return Panel(Text(_safe(str(payload))), title=caption, **panel(raised=True))
-
-
-# --------------------------------------------------------------------------
-# Run output
-# --------------------------------------------------------------------------
 
 
 def render_run(exercise: Exercise, result: RunResult, *, root: Path) -> None:
@@ -316,11 +306,6 @@ def _render_failure(exercise: Exercise, result: RunResult, *, root: Path) -> Non
         + Text(f"{invocation()} run", style=theme.COMMAND)
         + "\n"
     )
-
-
-# --------------------------------------------------------------------------
-# Progress
-# --------------------------------------------------------------------------
 
 
 # Fixed widths so the per-act tables line up and fit 80 columns.

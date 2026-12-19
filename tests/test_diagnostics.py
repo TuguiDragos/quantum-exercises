@@ -1,8 +1,7 @@
 """Every diagnosis an exercise promises a learner who gets it wrong.
 
-Each case appends one override to the exercise's own `solution.py`, so the answer is
-correct but for one thing; standalone cases carry their whole source instead.
-`check()` runs in-process to skip a fresh Qiskit import per case.
+Most cases append one override to solution.py, so the answer is wrong in one thing
+only. check() runs in-process to skip a fresh Qiskit import per case.
 """
 
 from __future__ import annotations
@@ -16,13 +15,12 @@ import pytest
 from quantum_exercises.checks import CheckFailed
 from quantum_exercises.registry import Exercise
 
-# Exercise 04's case emits this warning for real; matched on its exact text.
+# A case of exercise 04 emits this warning for real; the filter matches its exact text.
 pytestmark = pytest.mark.filterwarnings(
     "ignore:One of your circuits has no output classical registers:UserWarning"
 )
 
-# slug, case name, override source, fragment of the message it must produce.
-# A trailing True means the override is the whole file rather than an addition.
+# standalone=True: the override is the whole file, not an addition to solution.py.
 CASES: list[tuple] = []
 
 
@@ -30,9 +28,7 @@ def case(slug: str, name: str, override: str, fragment: str, standalone: bool = 
     CASES.append((slug, name, override, fragment, standalone))
 
 
-# --------------------------------------------------------------------------
 # Act I
-# --------------------------------------------------------------------------
 
 case("01_environment", "missing-name", "", "expects a variable named `qiskit_version`", True)
 case("01_environment", "still-none", "qiskit_version = None", "is still None")
@@ -195,9 +191,7 @@ case(
     "read_shots returned 0",
 )
 
-# --------------------------------------------------------------------------
 # Act II
-# --------------------------------------------------------------------------
 
 case(
     "06_born_rule",
@@ -354,8 +348,7 @@ case(
 case(
     "10_deutsch",
     "oracle-read-instead-of-composed",
-    # Builds the same circuit as composing for two of the four oracles, so only
-    # the choice of input catches it.
+    # Matches composing for two of the four oracles; only the choice of input catches it.
     "def deutsch(oracle):\n"
     "    from qiskit.quantum_info import Operator as _Operator\n"
     "    import numpy as _np\n"
@@ -538,9 +531,7 @@ case(
     "The ones you never get are the ones where the qubits disagree",
 )
 
-# --------------------------------------------------------------------------
 # Act III
-# --------------------------------------------------------------------------
 
 case(
     "12_exponential_wall",
@@ -669,8 +660,7 @@ case(
 case(
     "13_migration",
     "measure-all-changed-the-register",
-    # QuantumCircuit(2) rather than (2, 2): measure_all() creates the two
-    # classical bits itself, so the count still matches and only the name differs.
+    # measure_all() adds its own two bits, so the count matches and only the name differs.
     "qc = QuantumCircuit(2)\n"
     "qc.h(0)\n"
     "qc.cx(0, 1)\n"
@@ -730,8 +720,7 @@ case(
 case(
     "14_real_hardware",
     "native-gate-on-unconnected-qubits",
-    # Every instruction here is one the device implements. The pair is the problem:
-    # FakeManilaV2 is wired as a line, so qubits 0 and 2 are not neighbours.
+    # Native gates only, but FakeManilaV2 is a line, so qubits 0 and 2 are not neighbours.
     "def to_isa(circuit, backend):\n"
     "    qc = QuantumCircuit(5, 2)\n"
     "    qc.cx(0, 2)\n"
@@ -1022,9 +1011,7 @@ case(
     "should be a function",
 )
 
-# --------------------------------------------------------------------------
 # Act IV
-# --------------------------------------------------------------------------
 
 case(
     "17_estimator",
@@ -1450,11 +1437,8 @@ case(
 )
 
 
-# --------------------------------------------------------------------------
-# Right answers that do not look like the reference one
-# --------------------------------------------------------------------------
-#
-# Substitution checks fail on a solution's shape, so these correct answers must pass.
+# Correct answers that do not look like the reference one. Substitution checks can
+# trip on the shape of a solution, so each of these must pass.
 
 ALTERNATIVES: list[tuple] = []
 
@@ -1475,7 +1459,6 @@ accepted(
 accepted(
     "20_chsh",
     "observable-inlined-and-state-cached",
-    # Neither given helper is called by name, and the circuit is kept aside too.
     "from qiskit.quantum_info import Statevector as _SV\n\n"
     "_PSI = _SV(bell())\n\n\n"
     "def correlation(alice_angle, bob_angle):\n"
@@ -1494,7 +1477,7 @@ accepted(
 accepted(
     "10_deutsch",
     "oracle-rebuilt-from-its-matrix",
-    # One application of the oracle with nothing left to count; it must pass.
+    # Applies the oracle once, as a matrix rather than by compose; it must pass.
     "from qiskit.quantum_info import Operator as _Op\n\n\n"
     "def deutsch(oracle):\n"
     "    qc = QuantumCircuit(1)\n"
@@ -1506,13 +1489,8 @@ accepted(
 )
 
 
-# --------------------------------------------------------------------------
-# Machinery
-# --------------------------------------------------------------------------
-
-
 def _load_check(exercise: Exercise) -> ModuleType:
-    """Import an exercise's check.py under a name of its own."""
+    """Import the check.py of an exercise under a name of its own."""
     name = f"qx_check_{exercise.slug}"
     spec = importlib.util.spec_from_file_location(name, exercise.check_file)
     assert spec is not None and spec.loader is not None
@@ -1522,10 +1500,7 @@ def _load_check(exercise: Exercise) -> ModuleType:
 
 
 def _learner_module(source: str, path: Path) -> ModuleType:
-    """Build the module a learner's file would have produced.
-
-    Written to disk first, because exercise 01 reads the file back.
-    """
+    """Write the source to disk, since exercise 01 reads it back, and run it as a module."""
     path.write_text(source, encoding="utf-8")
     module = ModuleType("qx_wrong_answer")
     module.__file__ = str(path)

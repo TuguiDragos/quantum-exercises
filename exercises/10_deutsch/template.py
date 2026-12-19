@@ -1,4 +1,4 @@
-"""Exercise 10 - Deutsch's algorithm in one query.
+"""Exercise 10 - the Deutsch algorithm in one query.
 
 Fill in the TODOs, then run:  qx run 10
 """
@@ -7,8 +7,7 @@ import math
 
 from qiskit import QuantumCircuit
 
-# The four possible functions, written for you as phase oracles.
-# Each one flips the sign of |x> exactly when f(x) = 1.
+# Given: all four functions as phase oracles. Each flips the sign of |x> when f(x) = 1.
 
 
 def constant_zero() -> QuantumCircuit:
@@ -40,23 +39,14 @@ def balanced_not() -> QuantumCircuit:
 
 
 def deutsch(oracle: QuantumCircuit) -> QuantumCircuit:
-    """Build the one-query circuit: H, the oracle, H, then measure.
-
-    Insert the oracle with `qc.compose(oracle, inplace=True)`.
-
-    Call the oracle exactly once. Calling it twice makes the two sign flips
-    cancel, and the balanced answers turn into constant ones.
-    """
+    """Build the one-query Deutsch circuit for `oracle`."""
     qc = QuantumCircuit(1)
     # TODO: Hadamard, then the oracle, then Hadamard, then measure everything.
+    #       Insert the oracle exactly once, with qc.compose(oracle, inplace=True).
     return qc
 
 
 def is_balanced(counts: dict[str, int]) -> bool:
-    """Read the verdict: True if f is balanced, False if it is constant.
-
-    Measuring 1 means balanced, measuring 0 means constant. On a simulator every
-    shot agrees, but take the majority outcome so this still works on hardware.
-    """
-    # TODO: decide from the counts.
+    """Read the verdict: True if f is balanced, False if it is constant."""
+    # TODO: go by the outcome that occurred most often. 1 means balanced, 0 constant.
     return False

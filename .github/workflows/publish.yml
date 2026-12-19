@@ -1,9 +1,7 @@
 name: publish
 
-# Trusted publishing, no token: PyPI trusts this workflow and the job gets a
-# short-lived identity via `id-token: write`. Publisher on pypi.org: owner
-# `TuguiDragos`, repository `quantum-exercises`, workflow `publish.yml`,
-# environment `pypi`.
+# Trusted publishing, no token: `id-token: write` gives the job an identity PyPI trusts.
+# The publisher on pypi.org names this file and the `pypi` environment.
 
 on:
   release:
@@ -15,13 +13,11 @@ permissions: {}
 env:
   QX_OFFLINE: "1"
 
-# No cache on purpose: a cache filled by less privileged runs must not be
-# restored into the job that holds `id-token: write`. setup-uv already disables
-# it on `release`; do not add `enable-cache: true`.
+# No cache: one filled by less privileged runs must not reach the job that holds
+# `id-token: write`. setup-uv disables it on `release`; do not add `enable-cache: true`.
 
 jobs:
-  # An index accepts a version only once, so lint and tests pass before upload.
-  # Also checks the ref is a tag (not a branch) named after the package version.
+  # An index accepts each version only once, so lint and tests must pass first.
   gate:
     runs-on: ubuntu-latest
     permissions:
@@ -77,8 +73,7 @@ jobs:
           print(f"{wheel.name}: {len(exercises)} exercises and the notebooks are in")
           PY
 
-      # Not `uv publish`: it only uploads existing attestations, never creates them.
-      # This action signs the distributions and sends PEP 740 attestations.
+      # Not `uv publish`: it uploads existing attestations but never creates them.
       - name: Upload to PyPI, with attestations
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:

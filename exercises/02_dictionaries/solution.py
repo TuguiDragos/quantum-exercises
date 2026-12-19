@@ -6,7 +6,6 @@ def total_shots(counts: dict[str, int]) -> int:
 
 
 def most_common(counts: dict[str, int]) -> str:
-    # max() over the keys, ranked by the value each key maps to.
     return max(counts, key=lambda outcome: counts[outcome])
 
 

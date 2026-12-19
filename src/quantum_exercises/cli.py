@@ -39,7 +39,7 @@ from quantum_exercises.state import unreadable as state_unreadable
 
 
 class _SquarePanel(Panel):
-    """Rich's Panel with the corners this project draws everywhere else."""
+    """A rich Panel with the square corners this project draws everywhere else."""
 
     def __init__(self, *args, **kwargs) -> None:
         kwargs.setdefault("box", box.SQUARE)
@@ -47,7 +47,7 @@ class _SquarePanel(Panel):
 
 
 def _theme_typer() -> None:
-    """Put typer's help and error output on this tool's palette and square boxes.
+    """Draw the help and error output of typer in our palette and square boxes.
 
     The color system must match ours: rich caches Style objects and the ANSI they
     first emit, so a narrower system negotiated by typer would stick for both.
@@ -191,8 +191,7 @@ COURSE_README = "README.md"
 def _course_around(start: Path) -> Path | None:
     """The course this directory sits inside, if any.
 
-    Narrower than find_project_root on purpose: no QX_ROOT and no installed-package
-    fallback, since this picks where to write a new course.
+    Unlike find_project_root, this ignores QX_ROOT and the package: it picks where to write.
     """
     for directory in [start, *start.parents]:
         if holds_exercises(directory):
@@ -270,7 +269,7 @@ def _refuse_a_target_inside_the_source(source: Path, target: Path) -> None:
 
 
 def _refuse_an_unsuitable_target(target: Path) -> None:
-    """Anything already in the way is the reader's, so stop rather than mix into it."""
+    """Stop at anything already in the way: it belongs to the reader, so never mix into it."""
     if target.exists() and not target.is_dir():
         ui.error(f"{target} is a file, so the course cannot go there.")
         raise typer.Exit(code=2)
@@ -424,8 +423,8 @@ def _place_course_readme(
 ) -> None:
     """Write the course README.
 
-    Refreshed only if it starts with our title, so `qx init .` in a clone keeps the
-    project's own README. A lookalike is replaced too, but backed up first.
+    Refresh it only if it starts with our title, so `qx init .` in a clone keeps the
+    project README. A lookalike gets replaced too, but backed up first.
     """
     landing = target / COURSE_README
     body = _course_readme_text()
@@ -681,10 +680,8 @@ def _save_account() -> None:
 def _prepare_credentials_file() -> bool:
     """Create the credentials file at 0600 before qiskit writes the token into it.
 
-    qiskit-ibm-runtime before 0.53 creates the file with the umask (usually 0644) and
-    never changes its mode. Release 0.53 creates a new file at 0600. Every release keeps
-    the mode of a file that already exists, and the project allows >=0.50, so creating
-    the file first leaves no world-readable window on any of them.
+    qiskit-ibm-runtime before 0.53 creates it with the umask, usually 0644. Every release
+    keeps the mode of a file that already exists, so this covers all of them.
     """
     from quantum_exercises.doctor import CREDENTIALS_PATH
 

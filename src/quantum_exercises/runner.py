@@ -1,4 +1,4 @@
-"""Parent side of the runner: spawn the worker, interpret its verdict, update state."""
+"""Parent side of the runner: spawn the worker and read back its verdict."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def _child_env(exercise: Exercise, *, allow_hardware: bool) -> dict[str, str]:
         **os.environ,
         # Keeps the cwd off sys.path; worker.py also drops a PYTHONPATH entry for it.
         "PYTHONSAFEPATH": "1",
-        # No __pycache__ in the learner's exercise directories.
+        # Keeps __pycache__ out of the exercise directories.
         "PYTHONDONTWRITEBYTECODE": "1",
         # Circuit drawings need UTF-8 even on a console with another locale.
         "PYTHONIOENCODING": "utf-8",
@@ -113,7 +113,7 @@ def _spawn_kwargs() -> dict:
 
 
 def _process_group(process: subprocess.Popen) -> int | None:
-    """The child's process group. Read once, up front, before its pid can be reused."""
+    """The process group of the child, read once up front, before its pid can be reused."""
     if os.name == "nt":  # pragma: no cover - exercised only on Windows
         return None
     try:
@@ -186,7 +186,7 @@ def run_exercise(
         process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
             command,
             cwd=root,
-            stdin=subprocess.DEVNULL,  # exercise code must not eat the user's typing
+            stdin=subprocess.DEVNULL,  # exercise code must not eat what the user types
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=_child_env(exercise, allow_hardware=allow_hardware),

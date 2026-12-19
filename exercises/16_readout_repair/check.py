@@ -15,19 +15,17 @@ from quantum_exercises.checks import (
 LABELS = ("00", "01", "10", "11")
 SHOTS = 4096
 
-# Fixed seeds: the learner's functions are pure, so the check cannot flake.
+# Fixed seeds, and the functions under test are pure, so the check cannot flake.
 CALIBRATION_SEEDS = (101, 102, 103, 104)
 # Chosen so the raw inverse lands two outcomes slightly below zero, as the README warns.
 BELL_SEED = 708
 TRANSPILE_SEED = 7
 LAYOUT = [0, 1]
 
-# Correction recovers readout error but not gate error. The measured gain here is
-# about 0.055, so this bar clears noise without demanding perfection.
+# The gain here is about 0.055, so this bar clears noise without demanding perfection.
 MIN_IMPROVEMENT = 0.02
 
-# Shots A @ your_answer may differ from the device counts. An honest solve is
-# within 1e-13; an answer that never used the matrix misses by tens.
+# In shots: an honest solve is within 1e-13, one that skips the matrix misses by tens.
 RECONSTRUCTION_TOL = 0.5
 
 
@@ -195,9 +193,9 @@ def _check_corrected(corrected, matrix, observed) -> dict:
 
 
 def _check_it_reproduces_the_observation(matrix, fixed, observed) -> None:
-    """Put the answer back through the matrix and see if the device's counts come out.
+    """Check that the matrix times the answer gives back the device counts.
 
-    An invented half-00, half-11 distribution passes every earlier check; this does not.
+    An invented half-00, half-11 distribution passes every earlier check, but not this one.
     """
     answer = np.array([float(fixed[label]) for label in LABELS])
     reproduced = matrix @ answer

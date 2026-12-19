@@ -67,7 +67,7 @@ class State:
 
     def mark_done(self, slug: str, *, ran_on: str | None = None) -> None:
         entry = self.get(slug)
-        # Revealing the answer is not undone by passing later.
+        # Passing later does not undo a revealed solution.
         if entry.status != "solved":
             entry.status = "done"
         entry.completed_at = _now()
@@ -101,7 +101,7 @@ def state_path(root: Path) -> Path:
 def _readable_exercises(raw: object) -> dict | None:
     """The exercises mapping from a parsed state file, or None if unreadable.
 
-    The single definition of "readable" shared by load() and _preserve_unreadable().
+    The one definition of "readable", so loading, warning and preserving always agree.
     """
     if not isinstance(raw, dict) or raw.get("version") != SCHEMA_VERSION:
         return None
@@ -221,8 +221,7 @@ def locked(root: Path) -> Iterator[None]:
 def save(root: Path, state: State) -> Path | None:
     """Write atomically so an interrupted run cannot leave a half-written file.
 
-    Returns the path an unreadable previous file was copied to, or None when there
-    was nothing to preserve.
+    Returns the copy of an unreadable previous file, or None if there was none.
     """
     path = state_path(root)
     preserved = _preserve_unreadable(path)

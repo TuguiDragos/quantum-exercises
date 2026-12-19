@@ -19,8 +19,7 @@ COUNTS_HINT = "Return P(0) - P(1), worked out from the dict you were handed."
 # between, so a single hardcoded number cannot satisfy the set.
 ANGLES = [0.0, math.pi, math.pi / 2, math.pi / 3, 2.0]
 
-# Counts whose answer is exact, so this half of the check never depends on
-# sampling luck.
+# Exact answers, so this half of the check never depends on sampling luck.
 COUNT_CASES = [
     ({"0": 1024}, 1.0),
     ({"1": 1024}, -1.0),
@@ -48,8 +47,7 @@ def _check_observable(observable):
             f"`observable_z` acts on {observable.num_qubits} qubits, expected 1.",
             detail='SparsePauliOp("Z") is a one-qubit observable; "ZZ" would be two.',
         )
-    # Compared as a matrix, not as text: -Z and Z are different observables even
-    # though they differ only by a phase, so .equiv would be the wrong tool here.
+    # Compare matrices: Operator.equiv ignores phase, so it would accept -Z for Z.
     if not np.allclose(observable.to_matrix(), SparsePauliOp("Z").to_matrix(), atol=ATOL):
         raise CheckFailed(
             "`observable_z` is not the Z observable.",
@@ -105,7 +103,7 @@ def _check_from_counts(z_from_counts):
 
 
 def _number(function, first, second, label, hint):
-    """Call the learner's function and insist the answer is a real number."""
+    """Call the function under test and insist the answer is a real number."""
     try:
         value = function(first) if second is None else function(first, second)
     except KeyError as exc:

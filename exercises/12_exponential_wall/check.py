@@ -11,15 +11,13 @@ from quantum_exercises.checks import (
     text_artifact,
 )
 
-# Sizes the runner builds for real, so the two quantum answers are checked
-# against an actual statevector rather than against arithmetic alone.
+# The runner builds these for real, to check the quantum answers against a statevector.
 MEASURED = (1, 5, 10, 20)
 
 # Two qubits apart, so each rung is four times the last. 22 qubits is 64 MiB.
 LADDER = (14, 16, 18, 20, 22)
 
-# Sizes checked by arithmetic alone, because allocating them is the thing the
-# exercise is about.
+# Too big to build, which is the whole point, so only arithmetic checks these.
 ARITHMETIC = (30, 40, 50, 100)
 
 BUDGET_BYTES = 8 * 1024**3
@@ -28,7 +26,7 @@ BUDGET_BYTES = 8 * 1024**3
 # floor division and a stray 2**n both give 0, at n=9 they give 1 and 64.
 CLASSICAL_CASES = ((9, 2), (1, 1), (7, 1), (8, 1), (16, 2), (17, 3), (50, 7), (100, 13))
 
-# Roughly the atoms in the observable universe. Perspective only, never a check.
+# Perspective only, never a check.
 ATOMS_IN_THE_UNIVERSE = 1e80
 
 
@@ -232,7 +230,7 @@ def _perspective(amplitudes_for, quantum_bytes_for) -> str:
 
 
 def _human(size) -> str:
-    """Binary units throughout, because the budget is 8 GiB rather than 8 GB."""
+    """Format a size in binary units, because the budget is 8 GiB, not 8 GB."""
     for unit in ("B", "KiB", "MiB", "GiB", "TiB", "PiB"):
         if size < 1024 or unit == "PiB":
             return f"{size} B" if unit == "B" else f"{size:.0f} {unit}"

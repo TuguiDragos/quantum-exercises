@@ -1,8 +1,7 @@
 """Discover exercises on disk and read their metadata.
 
-Ordering comes from the numeric directory prefix, so adding an exercise means
-creating one directory. There is no central index file. The table in the main
-README lists the exercises by hand, and a test checks that it still matches.
+The numeric prefix of each directory sets the order, and there is no index file.
+The README lists the exercises by hand, and a test keeps that table in step.
 """
 
 from __future__ import annotations
@@ -19,12 +18,11 @@ EXERCISES_DIR = "exercises"
 NOTEBOOKS_DIR = "notebooks"
 SLUG_PATTERN = re.compile(r"^(\d{2})_[a-z0-9_]+$")
 
-# The installed package. In a checkout, an editable install or `uv run`, it sits
-# inside the repository.
+# Inside the repository when run from a checkout, an editable install or `uv run`.
 PACKAGE_DIR = Path(__file__).resolve().parent
 
 # The course shipped in the wheel. Nested below the package so find_project_root,
-# which walks up, never mistakes this read-only copy for the learner's.
+# which walks up, never mistakes this read-only copy for the one the learner edits.
 BUNDLED_COURSE = PACKAGE_DIR / "_course"
 
 EXERCISE_FILE = "exercise.py"
@@ -104,8 +102,7 @@ def find_project_root(start: Path | None = None) -> Path:
         return root
 
     candidates = [start or Path.cwd()]
-    # Fall back to the installed package location, which covers `qx` run from
-    # an unrelated directory after `uv tool install --editable .`.
+    # Fallback for `qx` run from anywhere after `uv tool install --editable .`.
     candidates.append(PACKAGE_DIR)
 
     for candidate in candidates:
@@ -123,8 +120,7 @@ def find_project_root(start: Path | None = None) -> Path:
 def course_template() -> Path:
     """The course `qx init` copies: the bundled one, or the checkout qx runs from.
 
-    Searched for from the package only. The working directory and QX_ROOT point
-    at the course being topped up, and a course copied onto itself gains nothing.
+    It ignores the working directory and QX_ROOT, which point at the course being topped up.
     """
     if (BUNDLED_COURSE / EXERCISES_DIR).is_dir():
         return BUNDLED_COURSE
@@ -165,7 +161,7 @@ def load_exercise(path: Path) -> Exercise:
     if missing_keys:
         raise RegistryError(f"{path.name}/{META_FILE} is missing keys: {sorted(missing_keys)}")
 
-    # bool is a subclass of int, so `timeout = true` must be excluded explicitly.
+    # bool is a subclass of int, so reject `timeout = true` explicitly.
     timeout = meta.get("timeout", DEFAULT_TIMEOUT)
     if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:
         raise RegistryError(

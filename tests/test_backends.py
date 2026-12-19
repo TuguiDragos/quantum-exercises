@@ -1,8 +1,4 @@
-"""Backend selection and the two sampling branches.
-
-The hardware branch is driven with a result shaped like a real ibm_fez Bell job
-(1024 shots, job d9p0u0jbvhrs73a21710): one DataBin field named `meas`.
-"""
+"""Backend selection and the two sampling branches."""
 
 from __future__ import annotations
 
@@ -15,7 +11,7 @@ from qiskit.primitives.containers import BitArray, DataBin, PrimitiveResult, Sam
 
 from quantum_exercises import backends
 
-# Verbatim from that ibm_fez job.
+# Verbatim counts of a real ibm_fez Bell job: d9p0u0jbvhrs73a21710, 1024 shots.
 FEZ_COUNTS = {"00": 507, "11": 448, "01": 25, "10": 44}
 
 
@@ -33,7 +29,7 @@ class FakeRuntimeJob:
 
 
 class RecordingSampler:
-    """Stands in for the runtime's executor Sampler, recording how it was used."""
+    """Stands in for the executor Sampler of qiskit_ibm_runtime and records each call."""
 
     calls: list[dict] = []
 
@@ -53,7 +49,7 @@ class TestSingleRegisterCounts:
         assert backends.single_register_counts(result[0]) == FEZ_COUNTS
 
     def test_finds_a_register_that_is_not_called_meas(self) -> None:
-        """An explicit ClassicalRegister keeps its own name, so nothing is hardcoded."""
+        """A named ClassicalRegister keeps its name, so the lookup must not assume meas."""
         result = runtime_shaped_result({"0": 10, "1": 6}, field="readout")
         assert backends.single_register_counts(result[0]) == {"0": 10, "1": 6}
 
@@ -93,7 +89,7 @@ class TestSampleBranches:
         assert counts == FEZ_COUNTS
         assert len(RecordingSampler.calls) == 1
         call = RecordingSampler.calls[0]
-        # A QPU is addressed through mode=, not backend=.
+        # The runtime Sampler takes the QPU as mode=, not backend=.
         assert call["mode"] is sentinel
         assert call["shots"] == 1024
         assert call["pubs"] == [circuit]
@@ -166,7 +162,7 @@ class TestBackendSelection:
 
 
 class TestQueuePeek:
-    """Looking at the queue must never be the thing that submits, or that fails."""
+    """Peeking at the queue must never submit a job, and never fail."""
 
     def test_offline_never_reaches_the_network(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv(backends.OFFLINE_ENV, "1")
@@ -196,7 +192,7 @@ class TestQueuePeek:
     def test_a_peek_that_fails_is_simply_no_answer(
         self, monkeypatch: pytest.MonkeyPatch, failure: Exception
     ) -> None:
-        """It runs before a decision, so it may never become the reason for one."""
+        """The peek only informs the choice to send a job; its failure must not end the run."""
 
         def broken(*args, **kwargs):
             raise failure
@@ -208,7 +204,7 @@ class TestQueuePeek:
 
 class TestBackendSelectionContinued:
     def test_a_revoked_key_says_what_ibm_said(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """An expired or revoked key shows IBM's own sentence, which says what to fix."""
+        """For a revoked or expired key, the IBM message says what to fix."""
         from qiskit_ibm_runtime.accounts import InvalidAccountError
 
         told = "Unable to retrieve instances. Please check that you are using a valid API token."
@@ -225,8 +221,6 @@ class TestBackendSelectionContinued:
         assert "valid API token" in selection.reason
 
     def test_exhausted_quota_falls_back(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """A valid account with no QPU time left must not break the exercise."""
-
         class QuotaExhausted:
             def __init__(self, *args, **kwargs) -> None:
                 pass
@@ -257,8 +251,6 @@ class TestBackendSelectionContinued:
         assert "no operational QPU" in selection.reason
 
     def test_hardware_is_selected_when_available(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """The one path that cannot be reached offline: a QPU is returned as-is."""
-
         class FakeQPU:
             name = "ibm_fez"
             num_qubits = 156
@@ -278,10 +270,10 @@ class TestBackendSelectionContinued:
 
         selection = backends.get_backend(min_num_qubits=2)
 
-        # Asserted here, not in the fake: get_backend swallows exceptions from that call.
+        # Assert here, not in the fake: get_backend swallows any exception from that call.
         assert asked["operational"] is True
         assert asked["simulator"] is False
-        # Without it a one-qubit QPU could be offered for a two-qubit circuit.
+        # Without it, least_busy could offer a one-qubit QPU for a two-qubit circuit.
         assert asked["min_num_qubits"] == 2
         assert selection.kind == "hardware"
         assert selection.is_hardware
@@ -290,7 +282,7 @@ class TestBackendSelectionContinued:
 
     @pytest.mark.hardware
     def test_a_bell_pair_on_a_real_qpu(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """The one test that reaches IBM. Deselected by default; opt in with -m hardware."""
+        """The only test that reaches IBM. Opt in with -m hardware."""
         from qiskit import QuantumCircuit
 
         monkeypatch.delenv(backends.OFFLINE_ENV, raising=False)
@@ -343,8 +335,6 @@ class TestIsaTranspilation:
 
 
 class TestNoiseModelIsActuallyUsed:
-    """The offline fallback promises hardware-like noise. It has to deliver it."""
-
     def test_the_fallback_backend_carries_a_noise_model(self) -> None:
         selection = backends.get_backend(min_num_qubits=2)
         assert selection.kind == "noisy_simulator"
@@ -416,7 +406,7 @@ def test_selection_describe_covers_every_kind() -> None:
 
 
 class TestPeekIsQuiet:
-    """The peek prints in the reader's terminal, so the client's log must stay quiet."""
+    """The peek runs in the terminal of the learner, so the IBM client must not log to it."""
 
     @staticmethod
     def _talkative(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -435,7 +425,7 @@ class TestPeekIsQuiet:
         monkeypatch.setattr("qiskit_ibm_runtime.QiskitRuntimeService", service)
 
     def test_the_client_log_never_reaches_the_screen(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Against the handler the client really installs: its own, propagate off."""
+        """Mimic the real client: a handler of its own, with propagate off."""
         import io
         import logging
 

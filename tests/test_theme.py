@@ -1,7 +1,6 @@
 """The palette holds everywhere, and nothing outside theme.py names a color.
 
-A static layer refuses color literals outside the palette module. A rendering layer
-inspects real escape sequences, which also catches colors rich supplies itself.
+Checking the rendered escape codes also catches colors that rich supplies itself.
 """
 
 from __future__ import annotations
@@ -69,10 +68,9 @@ def _parse_sgr(data: bytes) -> tuple[set[tuple[int, int, int]], set[int], set[in
 
 
 def _truecolour_console() -> Console:
-    """A console that emits truecolor into a buffer, styled like the real one.
+    """A truecolor console that writes to a buffer, styled like the real one.
 
-    The style cache is cleared first, because rich's shared Style objects remember
-    the ANSI they first emitted. `no_color=False` overrides a NO_COLOR environment.
+    Clear the Style cache first: rich shares Style objects that remember their first ANSI.
     """
     Style.parse.cache_clear()
     stream = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
@@ -124,15 +122,13 @@ def test_the_console_under_test_emits_colour_even_where_the_reader_wants_none(
 
 
 class TestNothingOutsideThemeNamesAColour:
-    """Static: no colour literal may appear anywhere but the palette module."""
-
     def test_source_contains_no_colour_literals(self, root: Path) -> None:
         colour_names = set(ANSI_COLOR_NAMES)
         offenders: list[str] = []
 
         for path in sorted((root / "src").rglob("*.py")):
             if path.name == "theme.py":
-                continue  # the one place colours are allowed to be written down
+                continue  # the one file that may name colours
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
                 if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
@@ -259,10 +255,9 @@ class TestBarColouring:
     def test_the_colour_changes_exactly_where_the_fill_ends(
         self, captured: Console, width: int, track: str, numerator: int
     ) -> None:
-        """Off by one here paints a cell of track in the fill color, or the reverse.
+        """Check the rule itself, not a copy of `int(fraction * width)`.
 
-        Judged against the rule rather than recomputing `int(fraction * width)`: a filled
-        cell never stands for unfinished work, and the bar is never a cell behind.
+        A filled cell never stands for unfinished work, and the bar is never a cell behind.
         """
         fraction = numerator / 20
         drawn = ui._bar(fraction, width=width, track=track)
@@ -288,8 +283,6 @@ class TestBarColouring:
 
 
 class TestStatusColours:
-    """Three states, three appearances."""
-
     def test_every_status_is_told_apart_from_the_others(self) -> None:
         styles = {label: style for label, (_, style) in ui.STATUS_STYLE.items()}
         assert len(set(styles.values())) == 3, (

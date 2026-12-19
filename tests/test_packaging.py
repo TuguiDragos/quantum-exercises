@@ -33,7 +33,7 @@ def ignored(root: Path) -> set[str]:
 
 
 def test_version_agrees_across_every_file(pyproject: dict, root: Path) -> None:
-    """Four files carry the version, and they drift the moment one is forgotten."""
+    """Four files carry the version, and they drift the moment someone forgets one."""
     declared = pyproject["project"]["version"]
 
     assert quantum_exercises.__version__ == declared, (
@@ -111,7 +111,7 @@ class TestTheWheelCarriesTheCourse:
 
 
 class TestNothingPrivateIsTracked:
-    """Progress files and `.bak` copies hold a learner's answers; none belong in git."""
+    """Progress files and `.bak` copies hold the answers of a learner; none belong in git."""
 
     def test_the_progress_file_and_its_neighbours_are_ignored(self, ignored: set[str]) -> None:
         from quantum_exercises.state import LOCK_FILENAME, STATE_FILENAME, UNREADABLE_SUFFIX
@@ -132,7 +132,7 @@ class TestNothingPrivateIsTracked:
         )
 
     def test_git_agrees_that_it_ignores_them(self, root: Path) -> None:
-        """The patterns above are read by hand. This asks the thing that enforces them."""
+        """The test above reads the patterns by hand; this one asks git, which enforces them."""
         import subprocess
 
         from quantum_exercises.cli import BACKUP_SUFFIX
@@ -158,7 +158,6 @@ class TestNothingPrivateIsTracked:
         assert ignored_now == set(names), f"git would commit {sorted(set(names) - ignored_now)}"
 
     def test_none_of_them_are_tracked_right_now(self, root: Path) -> None:
-        """The rule above, checked against what git is actually carrying."""
         import subprocess
 
         from quantum_exercises.cli import BACKUP_SUFFIX
@@ -185,8 +184,6 @@ class TestNothingPrivateIsTracked:
 
 
 class TestTheSdistCarriesTheRepository:
-    """A source archive, minus the one part of the repository nothing reads from it."""
-
     @staticmethod
     def _excluded(pyproject: dict) -> list[str]:
         return pyproject["tool"]["hatch"]["build"]["targets"]["sdist"]["exclude"]
@@ -226,7 +223,7 @@ def test_python_floor_matches_the_pinned_interpreter(pyproject: dict, root: Path
     assert chosen >= floor, f".python-version is {pinned}, below requires-python {requires}"
 
 
-# The interpreter the dependency table is written against.
+# The interpreter the dependency table in CONTRIBUTING.md documents.
 DOCUMENTED_INTERPRETER = "3.13"
 
 
@@ -253,17 +250,15 @@ def inventory(root: Path) -> str:
 
 
 def _is_badge(url: str) -> bool:
-    """The two hosts badges come from: shields, and GitHub's own workflow badges."""
+    """The two hosts badges come from: shields.io and the workflow badges of GitHub."""
     return url.startswith("https://img.shields.io/") or url.endswith("/badge.svg")
 
 
 @pytest.fixture(scope="module")
 def badges(root: Path) -> dict[str, str]:
-    """Every badge in the README: label -> URL.
+    """Every badge in the README, markdown or `<img>`: label -> URL.
 
-    Both markdown and `<img>` forms are read, so a half-converted row cannot slip
-    through. An HTML badge is labelled by the first word of its alt text, and only
-    the two badge hosts count, so screenshots are not mistaken for badges.
+    Reading both forms catches a half-converted row; the host check skips screenshots.
     """
     readme = (root / "README.md").read_text(encoding="utf-8")
 
@@ -349,7 +344,7 @@ class TestDependencyInventory:
         if sys.platform != "linux":
             pytest.skip(f"the count is for Linux; this is {sys.platform}")
 
-        # Counted against the lock: `uv run --with coverage` injects packages it lacks.
+        # Count against the lock: `uv run --with coverage` injects packages it lacks.
         def canonical(name: str) -> str:
             return re.sub(r"[-_.]+", "-", name).lower()
 
@@ -378,7 +373,6 @@ class TestReadmeBadges:
     """Static badges state versions, so they must match what is installed."""
 
     def test_the_expected_badges_are_present(self, badges: dict[str, str]) -> None:
-        # Five on purpose: two status badges, the Python and Qiskit versions, and PyPI.
         expected = {"ci", "verify", "python", "qiskit", "downloads"}
         missing = expected - set(badges)
         assert not missing, f"README is missing badges: {sorted(missing)}"
@@ -392,8 +386,8 @@ class TestReadmeBadges:
         shown = set(re.findall(r"\d+\.\d+", label))
         assert shown == _ci_matrix(root), f"badge {sorted(shown)}, CI {sorted(_ci_matrix(root))}"
 
-    # Verified to resolve identically on 3.11 and 3.13, unlike numpy and scipy,
-    # so this badge can state one number for the whole matrix.
+    # Qiskit resolves to the same version on 3.11 and 3.13, unlike numpy and scipy,
+    # so one number on the badge holds for the whole matrix.
     @pytest.mark.parametrize("package", ["qiskit"])
     def test_version_badges_match_the_installed_version(
         self, package: str, badges: dict[str, str]
@@ -411,11 +405,8 @@ class TestReadmeBadges:
             assert " " not in url, f"{label} badge URL contains a raw space"
 
 
-# A key-shaped string: 44 generic characters, the shape IBM actually issues. It
-# holds none of the stopwords of the generic rule in gitleaks 8.30.1. A stopword
-# such as aaaaaa makes that rule skip a key, which would make the comparison of
-# the two rules unfair. Being fair, the key trips that rule on this very line, so
-# the line carries the marker that tells gitleaks this one is known.
+# Shaped like a real IBM key and free of gitleaks stopwords, so the generic rule
+# catches it too; the allow marker on the next line keeps the CI secrets job green.
 SAMPLE_KEY = "5XuXDjgcXJ0LEZYpCCfwh6OTNLMDWjaBatmDirI747nH"  # gitleaks:allow
 
 
@@ -439,8 +430,7 @@ def _caught(rule: dict, blob: str) -> bool:
 class TestSecretScanning:
     """The custom gitleaks rule, exercised rather than assumed.
 
-    Each case was confirmed against the pinned gitleaks 8.30.1 binary; Python's `re`
-    and Go's RE2 agree on every construct used here.
+    Python re and Go RE2 agree on every construct here; gitleaks 8.30.1 confirmed each case.
     """
 
     def test_a_key_in_a_python_file_is_caught(self, secret_rule: dict) -> None:
@@ -470,9 +460,8 @@ class TestSecretScanning:
         assert not _caught(secret_rule, f'token="{placeholder}"')
 
 
-# The README's notes block is rewritten from an RSS feed by a GITHUB_TOKEN push,
-# which runs no CI, so outside titles must not fail the scanners below. Blanked
-# rather than cut, so failure line numbers stay right.
+# A GITHUB_TOKEN push, which runs no CI, fills the README notes block from an RSS feed,
+# so outside titles must not fail the scanners. Blanking keeps line numbers right.
 NOTES_BLOCK = re.compile(r"<!-- NOTES:START -->.*?<!-- NOTES:END -->", re.S)
 
 
@@ -482,9 +471,9 @@ def _authored(text: str) -> str:
 
 
 class TestNoDerivativeFraming:
-    """This project is described on its own terms, not as a version of another.
+    """Every file describes this project on its own terms, not as a version of another.
 
-    The name is assembled at run time so this file does not match itself.
+    Building the name at run time keeps this file from matching itself.
     """
 
     FORBIDDEN = ("rust" + "lings",)
@@ -557,7 +546,7 @@ class TestOneSpellingForTheCommand:
     def test_only_a_qx_inside_this_environment_is_not_advertised(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        """`uv run` puts the project's bin on PATH for one command only."""
+        """`uv run` adds the project venv to PATH for one command only."""
         env = tmp_path / "project" / ".venv"
         assert self._invocation_with(monkeypatch, env, [env / "bin"]) == "uv run qx"
 

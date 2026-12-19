@@ -1,4 +1,4 @@
-"""Error translation, driven by real exceptions so a change in Qiskit's wording shows."""
+"""Error translation, driven by real exceptions so a Qiskit rewording fails a test."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _raised(source: str) -> BaseException:
         ("from qiskit import BasicAer", "`BasicAer` was renamed"),
         ("import qiskit.opflow", "`qiskit.opflow` was removed"),
         ("from qiskit.tools.monitor import job_monitor", "`qiskit.tools` was removed"),
-        # Translated because `qiskit-aer` being installed makes the old spelling likely.
+        # With qiskit-aer installed, the old import path is a likely slip.
         ("from qiskit.providers.aer import AerSimulator", "replaced by a standalone package"),
     ],
 )
@@ -36,7 +36,7 @@ def test_removed_qiskit_api(source: str, expected_in_message: str) -> None:
 
 
 def test_mid_circuit_measurement_is_triggered_for_real() -> None:
-    """The rule matches on Qiskit's own wording, so only Qiskit can confirm it."""
+    """The rule matches the exact Qiskit wording, so only a real Qiskit error can confirm it."""
     translation = translate(
         _raised(
             "from qiskit import QuantumCircuit\n"
@@ -95,11 +95,7 @@ def test_missing_classical_register() -> None:
 
 
 def test_empty_circuit_is_not_blamed_on_classical_bits() -> None:
-    """Qiskit words the qubit case identically, so the rule must not guess.
-
-    `QuantumCircuit().h(0)` raises the same 'out of range for size 0' as a missing
-    classical register.
-    """
+    """A missing qubit also raises `out of range for size 0`, so the rule must not guess."""
     translation = translate(_raised("from qiskit import QuantumCircuit\nQuantumCircuit().h(0)"))
     assert translation is not None
     assert "classical bit" not in translation.message
@@ -222,7 +218,7 @@ def test_name_error() -> None:
 
 
 def test_unknown_error_is_left_alone() -> None:
-    """Anything without a rule keeps its raw form rather than getting a wrong gloss."""
+    """A wrong gloss is worse than the raw error."""
     assert translate(_raised("1 / 0")) is None
 
 

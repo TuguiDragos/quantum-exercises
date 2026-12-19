@@ -63,11 +63,11 @@ package = true
 
 [tool.hatch.build.targets.wheel]
 # Selected, not force-included: force-include skips exclude and .gitignore, and
-# a local build then shipped notebook checkpoints.
+# a local build once shipped notebook checkpoints.
 only-include = ["src/quantum_exercises", "exercises", "notebooks"]
 exclude = ["**/__pycache__", "**/*.pyc", "**/.ipynb_checkpoints"]
 # Hatchling refuses an editable install when a rewrite below changes a prefix.
-# Putting src on the path is all one needs.
+# Putting src on the path is enough.
 dev-mode-dirs = ["src"]
 
 # The course ships inside the package for `qx init` to copy. Nested this deep,
@@ -83,7 +83,7 @@ exclude = ["readme-assets", "**/__pycache__", "**/*.pyc", "**/.ipynb_checkpoints
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# -m keeps hardware tests (real QPU quota) out by default; opt in with -m hardware.
+# Hardware tests spend real QPU quota, so they run only with -m hardware.
 addopts = "-q --strict-markers -m 'not hardware'"
 markers = [
     "hardware: needs a real IBM Quantum account and consumes QPU quota (deselected by default)",
@@ -92,7 +92,7 @@ markers = [
 # coverage is not a dependency; CI adds it with `uv run --with`.
 [tool.coverage.run]
 source = ["quantum_exercises"]
-# Answers are checked in a worker subprocess; without this worker.py measures as
+# The worker checks answers in a subprocess; without this, worker.py measures as
 # untouched. Needs coverage 7.10+.
 patch = ["subprocess"]
 parallel = true

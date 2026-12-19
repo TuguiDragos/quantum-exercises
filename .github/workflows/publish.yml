@@ -13,8 +13,8 @@ permissions: {}
 env:
   QX_OFFLINE: "1"
 
-# No cache: one filled by less privileged runs must not reach the job that holds
-# `id-token: write`. setup-uv disables it on `release`; do not add `enable-cache: true`.
+# No cache: one filled by another run must not reach a release. setup-uv caches on
+# `workflow_dispatch` by default, so every setup-uv step sets `enable-cache: false`.
 
 jobs:
   # An index accepts each version only once, so lint and tests must pass first.
@@ -27,6 +27,7 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           python-version: "3.13"
+          enable-cache: false
       - run: uv sync --locked --all-extras --dev
       - name: The ref has to be a tag that names the version being published
         run: |
@@ -53,6 +54,7 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           python-version: "3.13"
+          enable-cache: false
 
       - name: Build the wheel and the sdist
         run: uv build

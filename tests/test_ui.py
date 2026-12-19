@@ -225,7 +225,7 @@ def test_save_progress_warns_about_a_preserved_file(tmp_path: Path, monkeypatch)
 def test_display_path_falls_back_to_absolute(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     other = Path("/usr/local/share/qx/exercise.py")
-    assert ui._display_path(other) == str(other.resolve())
+    assert ui.display_path(other) == str(other.resolve())
 
 
 def test_render_failure_handles_a_path_outside_the_root(

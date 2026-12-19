@@ -428,10 +428,14 @@ class TestSolutionAndResetRefusals:
         assert "Nothing revealed" in result.stdout
         assert not (sandbox / ".qx-state.json").exists()
 
-    def test_accepting_the_solution_records_it(self, sandbox: Path) -> None:
+    def test_accepting_the_solution_records_it(self, sandbox: Path, monkeypatch) -> None:
+        monkeypatch.chdir(sandbox)
         result = _invoke("solution", "1", input="y\n")
         assert result.exit_code == 0
         assert "recorded as solved" in result.stdout
+        # The panel title names the file the short way, so a long path is not cut off.
+        assert str(Path("exercises/01_environment/solution.py")) in result.stdout
+        assert str(sandbox.resolve()) not in result.stdout
 
     def test_declining_the_reset_changes_nothing(self, sandbox: Path) -> None:
         target = sandbox / "exercises" / "01_environment" / "exercise.py"

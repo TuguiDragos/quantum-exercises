@@ -492,16 +492,27 @@ def _listed(items: list[str]) -> None:
         ui.console.print(Text(f"    {item}", style=theme.DETAIL), soft_wrap=True)
 
 
+def _place(target: Path) -> str:
+    """How a message names the course folder: as the reader stands in it, or its short path."""
+    here = Path.cwd().resolve()
+    folder = target.resolve()
+    if folder == here:
+        return "this folder"
+    if folder in here.parents:
+        return "this course"
+    return ui.display_path(target)
+
+
 def _report_update(
     target: Path, added: list[str], refreshed: list[str], refused: list[str]
 ) -> None:
     """What happened to a course that was already there."""
     if added:
-        ui.success(f"Added {ui.plural(len(added), 'thing')} to {target}:")
+        ui.success(f"Added {ui.plural(len(added), 'thing')} to {_place(target)}:")
         _listed(added)
 
     if refreshed:
-        ui.success(f"Brought {ui.plural(len(refreshed), 'file')} in {target} up to date:")
+        ui.success(f"Brought {ui.plural(len(refreshed), 'file')} in {_place(target)} up to date:")
         _listed(refreshed)
         ui.info(f"The version you had is beside each one, with a {BACKUP_SUFFIX} suffix.")
 
@@ -511,7 +522,7 @@ def _report_update(
         ui.info("Following one would write outside the course. Put a real file or folder there.")
 
     if not added and not refreshed and not refused:
-        ui.info(f"{target} already has the whole course, so nothing was copied.")
+        ui.info(f"Nothing was copied: {_place(target)} already has the whole course.")
     elif refreshed:
         ui.info(f"No {LEARNER_FILE} was touched, so your answers are as you left them.")
     elif added:
@@ -527,12 +538,13 @@ def _report_init(
         return
 
     exercises = sum(1 for item in added if item.startswith(f"{EXERCISES_DIR}/"))
-    ui.success(f"The course is in {target}: {exercises} exercises, ready to edit.")
+    ui.success(f"The course is in {_place(target)}: {exercises} exercises, ready to edit.")
     ui.console.print()
-    ui.console.print(
-        Text("  cd    ", style=theme.DETAIL) + Text(str(target), style=theme.PATH),
-        soft_wrap=True,
-    )
+    if target.resolve() != Path.cwd().resolve():
+        ui.console.print(
+            Text("  cd    ", style=theme.DETAIL) + Text(str(target), style=theme.PATH),
+            soft_wrap=True,
+        )
     ui.console.print(
         Text("  then  ", style=theme.DETAIL)
         + Text(f"{invocation()} doctor", style=theme.COMMAND)
@@ -960,7 +972,7 @@ def solution(
                 theme=ui.syntax_theme(),
                 line_numbers=False,
             ),
-            title=str(exercise.solution_file),
+            title=ui.display_path(exercise.solution_file),
             **ui.panel(),
         )
     )

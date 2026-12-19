@@ -152,7 +152,27 @@ class TestFirstRun:
         result = _invoke("init", "--refresh")
 
         assert not (target / cli.DEFAULT_COURSE_DIR).exists(), "it made a course inside the course"
-        assert "up to date" in " ".join(result.stdout.split())
+        said = " ".join(result.stdout.split())
+        assert "in this folder up to date" in said, "the folder is named, not printed as a dot"
+
+    def test_a_course_made_here_is_called_this_folder(self, tmp_path: Path, monkeypatch) -> None:
+        here = tmp_path / "empty"
+        here.mkdir()
+        monkeypatch.chdir(here)
+
+        said = " ".join(_invoke("init", ".").stdout.split())
+
+        assert "The course is in this folder" in said
+        assert " cd " not in f" {said} ", "there is nowhere to change into"
+
+    def test_a_complete_course_says_so_by_its_name(self, tmp_path: Path, monkeypatch) -> None:
+        target = tmp_path / "my-course"
+        _invoke("init", str(target))
+        monkeypatch.chdir(tmp_path)
+
+        said = " ".join(_invoke("init", "my-course").stdout.split())
+
+        assert "Nothing was copied: my-course already has the whole course." in said
 
     def test_standing_inside_an_exercise_still_means_that_course(
         self, tmp_path: Path, monkeypatch
@@ -168,7 +188,7 @@ class TestFirstRun:
 
         assert result.exit_code == 0, result.output
         assert not (inside / cli.DEFAULT_COURSE_DIR).exists(), "it made a course inside an exercise"
-        assert "up to date" in " ".join(result.stdout.split())
+        assert "in this course up to date" in " ".join(result.stdout.split())
         current = (inside / "hints.md").read_text(encoding="utf-8")
         assert current != "x", "it reported an update without making one"
 
@@ -210,7 +230,7 @@ class TestRunningItAgain:
         result = _invoke("init", str(target))
 
         assert result.exit_code == 0
-        assert "nothing was copied" in " ".join(result.stdout.split())
+        assert "nothing was copied" in " ".join(result.stdout.split()).lower()
 
     def test_qx_from_a_checkout_fills_in_the_course_it_stands_in(
         self, checkout: Path, tmp_path: Path, monkeypatch
@@ -227,7 +247,7 @@ class TestRunningItAgain:
         assert (target / registry.EXERCISES_DIR / "02_dictionaries" / "check.py").is_file()
         said = " ".join(result.stdout.split())
         assert "exercises/02_dictionaries" in said
-        assert "nothing was copied" not in said
+        assert "nothing was copied" not in said.lower()
 
     def test_an_answer_already_written_is_never_overwritten(self, tmp_path: Path) -> None:
         """A reader upgrades for a new exercise; their solved ones must survive untouched."""
@@ -363,7 +383,7 @@ class TestRefresh:
 
     def test_nothing_to_do_says_so(self, target: Path) -> None:
         result = _invoke("init", str(target), "--refresh")
-        assert "nothing was copied" in " ".join(result.stdout.split())
+        assert "nothing was copied" in " ".join(result.stdout.split()).lower()
 
     def test_running_it_twice_changes_nothing_the_second_time(self, target: Path) -> None:
         (target / "exercises" / "01_environment" / "README.md").write_text("x", encoding="utf-8")
@@ -372,7 +392,7 @@ class TestRefresh:
         second = _invoke("init", str(target), "--refresh")
 
         assert "up to date" in " ".join(first.stdout.split())
-        assert "nothing was copied" in " ".join(second.stdout.split())
+        assert "nothing was copied" in " ".join(second.stdout.split()).lower()
 
     def test_it_reports_what_it_added_and_what_it_replaced_together(self, target: Path) -> None:
         shutil.rmtree(target / "exercises" / "02_dictionaries")

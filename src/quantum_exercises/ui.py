@@ -111,7 +111,7 @@ def panel(*, border: str = theme.BORDER_ACTIVE, heavy: bool = False, raised: boo
     }
 
 
-def _display_path(path: Path) -> str:
+def display_path(path: Path) -> str:
     """The path relative to the working directory when shorter, absolute otherwise."""
     absolute = path.resolve()
     try:
@@ -298,7 +298,7 @@ def _render_failure(exercise: Exercise, result: RunResult, *, root: Path) -> Non
     )
     # soft_wrap, not no_wrap: only soft_wrap keeps rich from cropping the path.
     console.print(
-        Text(f"        {_display_path(exercise.exercise_file)}", style=theme.PATH),
+        Text(f"        {display_path(exercise.exercise_file)}", style=theme.PATH),
         soft_wrap=True,
     )
     console.print(
@@ -376,12 +376,12 @@ def render_next(exercise: Exercise) -> None:
     # Paths go outside the panel and unwrapped so they can be copied whole.
     console.print(
         Text("\n  read  ", style=theme.DETAIL)
-        + Text(_display_path(exercise.readme_file), style=theme.PATH),
+        + Text(display_path(exercise.readme_file), style=theme.PATH),
         soft_wrap=True,
     )
     console.print(
         Text("  edit  ", style=theme.DETAIL)
-        + Text(_display_path(exercise.exercise_file), style=theme.PATH),
+        + Text(display_path(exercise.exercise_file), style=theme.PATH),
         soft_wrap=True,
     )
     console.print(
